@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+
+  --surface-light: #faf8f6;
+  --surface-dark: #131116;
+  --surface-card-light: #ffffff;
+  --surface-card-dark: #1c1922;
+  --surface-subtle-light: #f3eff2;
+  --surface-subtle-dark: #26222e;
+
+  --ink-light: #1e1824;
+  --ink-dark: #f4f1f7;
+  --ink-muted-light: #5c5368;
+  --ink-muted-dark: #b6aec2;
+
+  --border-light: #e5dee8;
+  --border-dark: #342e3f;
+
+  --brand-light: #8f2d56;
+  --brand-dark: #e67aa5;
+  --brand-ink-light: #ffffff;
+  --brand-ink-dark: #1f0a14;
+
+  --surface: var(--surface-light);
+  --surface-card: var(--surface-card-light);
+  --surface-subtle: var(--surface-subtle-light);
+  --ink: var(--ink-light);
+  --ink-muted: var(--ink-muted-light);
+  --border-color: var(--border-light);
+  --brand: var(--brand-light);
+  --brand-ink: var(--brand-ink-light);
+
+  @media (prefers-color-scheme: dark) {
+    --surface: var(--surface-dark);
+    --surface-card: var(--surface-card-dark);
+    --surface-subtle: var(--surface-subtle-dark);
+    --ink: var(--ink-dark);
+    --ink-muted: var(--ink-muted-dark);
+    --border-color: var(--border-dark);
+    --brand: var(--brand-dark);
+    --brand-ink: var(--brand-ink-dark);
+  }
+
+  @supports (color: light-dark(white, black)) {
+    --surface: light-dark(var(--surface-light), var(--surface-dark));
+    --surface-card: light-dark(var(--surface-card-light), var(--surface-card-dark));
+    --surface-subtle: light-dark(var(--surface-subtle-light), var(--surface-subtle-dark));
+    --ink: light-dark(var(--ink-light), var(--ink-dark));
+    --ink-muted: light-dark(var(--ink-muted-light), var(--ink-muted-dark));
+    --border-color: light-dark(var(--border-light), var(--border-dark));
+    --brand: light-dark(var(--brand-light), var(--brand-dark));
+    --brand-ink: light-dark(var(--brand-ink-light), var(--brand-ink-dark));
+  }
+
+  accent-color: var(--brand);
+}
+
+@layer base {
+  body {
+    margin: 0;
+    min-block-size: 100dvh;
+    background-color: var(--surface);
+    color: var(--ink);
+    font-family:
+      system-ui,
+      -apple-system,
+      'Segoe UI',
+      Roboto,
+      sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :where(a:any-link, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
