@@ -4,6 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "db:migrate": "node src/database/migrate.ts",
+    "db:migrate:status": "node src/database/migrate.ts --status",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

@@ -14,7 +14,7 @@
    - `config/database.ts` — Zod validation for `NODE_ENV`, `PORT` (`7000`), `DB_HOST`, `DB_PORT` (`3306`), `DB_USER`, `DB_PASSWORD`, `DB_NAME`, and `DB_CONNECTION_LIMIT` (`10`)
    - `helper/getEnv.ts` — basic env lookup helper
    - Empty scaffolding ready for implementation: `constant/`, `controller/`, `model/`, `service/`, `types/`
-   - **Environment:** `server/.env` configured for local MySQL (`127.0.0.1:3306`, DB `salonease`, API port `7000`).
+   - **Environment:** `server/.env` configured for local MySQL (`127.0.0.1:3306`, DB `salonease_db`, API port `7000`).
 
    ---
 
@@ -80,7 +80,7 @@
    │       │   └── sales/                # Checkout payment, simple receipt, daily summary
    │       └── routes/
    └── server/
-      ├── .env                          # Local config (PORT=7000, MySQL salonease)
+      ├── .env                          # Local config (PORT=7000, MySQL salonease_db)
       └── src/
          ├── config/                   # database.ts (env + mysql2 pool + transactions)
          ├── constant/                 # Roles, appointment statuses, payment methods
