@@ -12,6 +12,7 @@ import {
 } from "./features/calendar/BookingModal.tsx";
 import { CalendarPage } from "./features/calendar/CalendarPage.tsx";
 import { ClientsPage } from "./features/clients/ClientsPage.tsx";
+import { LandingPage } from "./features/public/LandingPage.tsx";
 import { PublicBookingPage } from "./features/public/PublicBookingPage.tsx";
 import { PublicServicesPage } from "./features/public/PublicServicesPage.tsx";
 import { ReceiptModal } from "./features/sales/ReceiptModal.tsx";
@@ -45,7 +46,7 @@ function ProtectedWorkspace() {
     }
 
     if (!user) {
-        return <LoginPage />;
+        return <Navigate to="/login" replace />;
     }
 
     const isOwner = user.role === "owner";
@@ -122,6 +123,18 @@ function ProtectedWorkspace() {
     );
 }
 
+function RootRoute() {
+    const { user, isLoading } = useAuth();
+    if (isLoading) {
+        return (
+            <div className="flex min-h-dvh items-center justify-center bg-slate-50 text-sm font-medium text-slate-600">
+                Loading SalonEase...
+            </div>
+        );
+    }
+    return user ? <ProtectedWorkspace /> : <LandingPage />;
+}
+
 function LoginRoute() {
     const { user, isLoading } = useAuth();
     if (isLoading) {
@@ -149,6 +162,8 @@ export default function App() {
                 <AuthProvider>
                     <BrowserRouter>
                         <Routes>
+                            <Route path="/" element={<RootRoute />} />
+                            <Route path="/welcome" element={<LandingPage />} />
                             <Route
                                 path="/salon"
                                 element={<PublicServicesPage />}

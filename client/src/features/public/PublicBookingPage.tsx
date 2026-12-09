@@ -318,13 +318,13 @@ export function PublicBookingPage() {
     const availableSlots = availabilityData?.slots ?? [];
 
     return (
-        <PublicLayout salonName={catalog?.salonName}>
+        <PublicLayout salonName={catalog?.salonName} stylists={catalog?.stylists}>
             <div className="mx-auto max-w-3xl space-y-6">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-900">
+                    <h1 className="font-serif text-3xl font-semibold text-[#202A29]">
                         Book an Appointment
                     </h1>
-                    <p className="mt-1 text-sm text-slate-600">
+                    <p className="mt-1 text-sm text-[#202A29]/75">
                         Choose your services, pick an open time slot, and enter your
                         contact info.
                     </p>
@@ -701,7 +701,7 @@ export function PublicBookingPage() {
                     <button
                         type="submit"
                         disabled={bookMutation.isPending}
-                        className="w-full rounded-2xl bg-teal-700 px-5 py-3.5 text-base font-bold text-white shadow-sm hover:bg-teal-800 disabled:opacity-60"
+                        className="w-full rounded-full bg-[#076B61] px-6 py-3.5 text-base font-semibold text-white shadow-sm transition-colors hover:bg-[#05524A] disabled:opacity-60"
                     >
                         {bookMutation.isPending
                             ? "Confirming booking..."

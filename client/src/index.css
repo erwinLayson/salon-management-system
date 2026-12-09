@@ -1,5 +1,16 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --color-salon-teal: #076b61;
+  --color-salon-teal-dark: #05524a;
+  --color-salon-mint: #d8ede6;
+  --color-salon-cream: #f8f5ef;
+  --color-salon-beige: #d9bfa8;
+  --color-salon-charcoal: #202a29;
+}
+
 :root {
   --target-size: 36px;
   color-scheme: light;
@@ -13,13 +24,21 @@
 
 html {
   scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+  scroll-padding-top: 5.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
   margin: 0;
-  background-color: #f8fafc;
-  color: #0f172a;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background-color: #f8f5ef;
+  color: #202a29;
+  font-family: var(--font-sans);
+  line-height: 1.5;
   overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
 }
@@ -44,6 +63,36 @@ svg {
   overflow-wrap: anywhere;
 }
 
+/* Subtle luxury entrance motion honoring reduced-motion preference */
+@keyframes salonFadeUp {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.salon-fade-up {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .salon-fade-up {
+    animation: salonFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .salon-fade-up-delay-1 {
+    animation-delay: 0.08s;
+  }
+
+  .salon-fade-up-delay-2 {
+    animation-delay: 0.16s;
+  }
+}
+
 /* Touch-friendly target sizing on coarse pointers */
 :where(button, select, textarea, input:not([type="checkbox"], [type="radio"])) {
   min-block-size: var(--target-size);
@@ -57,7 +106,7 @@ textarea {
 
 /* Focus indicators */
 :where(a:any-link, button, input, select, textarea, [tabindex="0"]):focus-visible {
-  outline: 3px solid #0f766e;
+  outline: 3px solid #076b61;
   outline-offset: 2px;
 }
 
@@ -75,7 +124,7 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background-color: rgb(15 23 42 / 0.5);
+  background-color: rgb(32 42 41 / 0.5);
   backdrop-filter: blur(2px);
 }
 
@@ -174,6 +223,10 @@ dialog::backdrop {
 
 /* Print stylesheet for simple receipt */
 @media print {
+  body {
+    background: #fff;
+  }
+
   body * {
     visibility: hidden;
   }

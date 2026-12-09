@@ -1,4 +1,4 @@
-import { CalendarPlus, Eye, EyeOff, Scissors, Sparkles } from "lucide-react";
+import { ArrowLeft, CalendarPlus, Eye, EyeOff, Scissors, Sparkles } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ApiError } from "../../lib/api.ts";
@@ -161,9 +161,18 @@ export function LoginPage() {
                 </div>
 
                 <div className="mt-5 rounded-xl border border-teal-200 bg-teal-50/60 p-3.5">
-                    <p className="text-xs font-semibold text-teal-950">
-                        Visiting as a salon customer?
-                    </p>
+                    <div className="flex items-center justify-between gap-2">
+                        <p className="text-xs font-semibold text-teal-950">
+                            Visiting as a salon customer?
+                        </p>
+                        <Link
+                            to="/"
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-teal-800 hover:underline"
+                        >
+                            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Back to Home</span>
+                        </Link>
+                    </div>
                     <div className="mt-2 flex flex-wrap gap-2">
                         <Link
                             to="/book"
