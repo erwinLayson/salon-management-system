@@ -256,6 +256,103 @@ test("Live API integration: RBAC scoping, double-booking guard, and idempotency"
             },
         );
         assert.equal(cancelRes.status, 200);
+
+        // Public booking journey: catalog -> availability -> booking -> idempotent retry -> 409 slot taken
+        const catalogRes = await fetch(`${baseUrl}/public/catalog`);
+        assert.equal(catalogRes.status, 200);
+        const catalogJson = (await catalogRes.json()) as {
+            data: {
+                services: Array<{ id: number }>;
+                stylists: Array<{
+                    id: number;
+                    serviceIds: number[];
+                    email?: string;
+                    phone?: string;
+                }>;
+            };
+        };
+        assert.ok(catalogJson.data.services.length > 0);
+        const publicStylist = catalogJson.data.stylists[0];
+        assert.ok(publicStylist);
+        assert.equal(publicStylist.email, undefined);
+        assert.equal(publicStylist.phone, undefined);
+        const publicSvcId = publicStylist.serviceIds[0] ?? firstService.id;
+
+        const availCheck = await fetch(
+            `${baseUrl}/public/availability?date=${dateStr}&serviceIds=${publicSvcId}&staffId=${publicStylist.id}`,
+        );
+        assert.equal(availCheck.status, 200);
+        const availJson = (await availCheck.json()) as {
+            data: { slots: Array<{ time: string }> };
+        };
+        assert.ok(availJson.data.slots.length > 0);
+        const pickedSlot = availJson.data.slots[0]!.time;
+
+        const publicReqUuid = crypto.randomUUID();
+        const publicBookRes = await fetch(`${baseUrl}/public/bookings`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                name: "Public Test Guest",
+                phone: "09178889999",
+                email: "",
+                notes: "Prefers cool rinse",
+                staffId: publicStylist.id,
+                serviceIds: [publicSvcId],
+                startAt: `${dateStr} ${pickedSlot}:00`,
+                clientRequestId: publicReqUuid,
+            }),
+        });
+        assert.equal(publicBookRes.status, 201);
+        const publicBookJson = (await publicBookRes.json()) as {
+            data: { booking: { bookingId: number; referenceCode: string } };
+        };
+        assert.match(publicBookJson.data.booking.referenceCode, /^BK-\d{5}$/);
+
+        // Idempotent retry returns 200
+        const publicRetry = await fetch(`${baseUrl}/public/bookings`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                name: "Public Test Guest",
+                phone: "09178889999",
+                email: "",
+                notes: "Prefers cool rinse",
+                staffId: publicStylist.id,
+                serviceIds: [publicSvcId],
+                startAt: `${dateStr} ${pickedSlot}:00`,
+                clientRequestId: publicReqUuid,
+            }),
+        });
+        assert.equal(publicRetry.status, 200);
+
+        // Concurrent/second booking on the same stylist + slot returns 409 SLOT_UNAVAILABLE
+        const secondBookRes = await fetch(`${baseUrl}/public/bookings`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                name: "Another Guest",
+                phone: "09178880000",
+                staffId: publicStylist.id,
+                serviceIds: [publicSvcId],
+                startAt: `${dateStr} ${pickedSlot}:00`,
+            }),
+        });
+        assert.equal(secondBookRes.status, 409);
+
+        // Clean up public test appointment
+        const cancelPublicRes = await fetch(
+            `${baseUrl}/appointments/${publicBookJson.data.booking.bookingId}/status`,
+            {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                    Cookie: ownerCookie,
+                },
+                body: JSON.stringify({ status: "cancelled" }),
+            },
+        );
+        assert.equal(cancelPublicRes.status, 200);
     } finally {
         server.close();
     }
