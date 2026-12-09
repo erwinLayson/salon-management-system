@@ -8,32 +8,37 @@ export function MyHoursPage() {
 
     return (
         <div className="space-y-4">
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-                <h1 className="text-xl font-bold text-slate-900">My Working Hours</h1>
-                <p className="text-sm text-slate-600">
+            <div className="rounded-2xl border border-salon-beige/65 bg-white p-5 shadow-xs">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-salon-teal">
+                    Personal Schedule
+                </p>
+                <h1 className="font-serif text-2xl font-semibold text-salon-charcoal">
+                    My Working Hours
+                </h1>
+                <p className="text-sm text-salon-charcoal/70">
                     Weekly shift schedule for {user?.name}
                 </p>
             </div>
 
-            <div className="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white shadow-xs">
+            <div className="divide-y divide-salon-beige/35 rounded-2xl border border-salon-beige/65 bg-white shadow-xs">
                 {DAY_LABELS.map((dayName, idx) => {
                     const entry = byDay.get(idx);
                     return (
                         <div
                             key={dayName}
-                            className="flex items-center justify-between px-4 py-3.5"
+                            className="flex items-center justify-between px-5 py-3.5"
                         >
-                            <span className="text-sm font-semibold text-slate-900">
+                            <span className="text-sm font-semibold text-salon-charcoal">
                                 {dayName}
                             </span>
                             {entry?.isWorking ? (
-                                <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-900">
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-salon-mint px-3 py-1 text-xs font-semibold text-salon-teal">
                                     <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                                     {formatTimeLabel(entry.startTime)} –{" "}
                                     {formatTimeLabel(entry.endTime)}
                                 </span>
                             ) : (
-                                <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-500">
+                                <span className="rounded-full bg-salon-cream px-3 py-1 text-xs font-medium text-salon-charcoal/55">
                                     Day off
                                 </span>
                             )}

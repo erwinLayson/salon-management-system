@@ -10,6 +10,10 @@ import {
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { ModalDialog } from "../../components/ModalDialog.tsx";
+import {
+    AppointmentStatusBadge,
+    PaymentStatusBadge,
+} from "../../components/common/StatusBadge.tsx";
 import { useI18n } from "../../i18n/useI18n.ts";
 import { ApiError, apiRequest } from "../../lib/api.ts";
 import {
@@ -19,15 +23,20 @@ import {
 } from "../../lib/dateFormat.ts";
 import { queryClient } from "../../lib/queryClient.ts";
 import type { ClientProfile, ClientVisit } from "../../types/salon.ts";
+import { useAuth } from "../auth/useAuth.ts";
 
 export function ClientsPage() {
+    const { user } = useAuth();
+    const isOwner = user?.role === "owner";
     const { t } = useI18n();
     const [searchText, setSearchText] = useState("");
     const [selectedClientId, setSelectedClientId] = useState<number | null>(
         null,
     );
 
-    const [modalMode, setModalMode] = useState<"create" | "edit" | null>(null);
+    const [modalMode, setModalMode] = useState<
+        "create" | "edit" | "notes" | null
+    >(null);
     const [name, setName] = useState("");
     const [phone, setPhone] = useState("");
     const [email, setEmail] = useState("");
@@ -60,6 +69,12 @@ export function ClientsPage() {
         clients.find((c) => c.id === effectiveClientId) ??
         null;
 
+    const visits = historyData?.visits ?? [];
+    const totalClientPaid = visits.reduce(
+        (sum, v) => sum + (v.payment?.amount ?? 0),
+        0,
+    );
+
     const openCreateModal = () => {
         setModalMode("create");
         setName("");
@@ -70,8 +85,11 @@ export function ClientsPage() {
         setFormError(null);
     };
 
-    const openEditModal = (client: ClientProfile) => {
-        setModalMode("edit");
+    const openEditModal = (
+        client: ClientProfile,
+        mode: "edit" | "notes" = "edit",
+    ) => {
+        setModalMode(mode);
         setName(client.name);
         setPhone(client.phone);
         setEmail(client.email ?? "");
@@ -82,6 +100,15 @@ export function ClientsPage() {
 
     const saveMutation = useMutation({
         mutationFn: async () => {
+            if (modalMode === "notes" && selectedClient) {
+                return apiRequest<{ client: ClientProfile }>(
+                    `/clients/${selectedClient.id}`,
+                    {
+                        method: "PATCH",
+                        body: JSON.stringify({ notes: notes.trim() }),
+                    },
+                );
+            }
             const payload = {
                 name: name.trim(),
                 phone: phone.trim(),
@@ -108,12 +135,15 @@ export function ClientsPage() {
             await queryClient.invalidateQueries({
                 queryKey: ["client-history", res.client.id],
             });
+            await queryClient.invalidateQueries({ queryKey: ["dashboard"] });
             setSelectedClientId(res.client.id);
             setModalMode(null);
         },
         onError: (err) => {
             setFormError(
-                err instanceof ApiError ? err.message : "Could not save client.",
+                err instanceof ApiError
+                    ? err.message
+                    : "Could not save client.",
             );
         },
     });
@@ -126,23 +156,30 @@ export function ClientsPage() {
 
     return (
         <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-salon-beige/65 bg-white p-4 shadow-xs sm:p-5">
                 <div>
-                    <h1 className="text-xl font-bold text-slate-900">
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-salon-teal">
+                        {isOwner ? "Client Directory" : "My Assigned Clients"}
+                    </p>
+                    <h1 className="font-serif text-2xl font-semibold text-salon-charcoal">
                         {t.nav.clients}
                     </h1>
-                    <p className="text-sm text-slate-600">
-                        Profiles, allergies, color formulas, and visit history
+                    <p className="text-sm text-salon-charcoal/70">
+                        {isOwner
+                            ? "Profiles, allergies, color formulas, visit and payment history"
+                            : "Notes, allergies, and your service history for assigned clients"}
                     </p>
                 </div>
-                <button
-                    type="button"
-                    onClick={openCreateModal}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800"
-                >
-                    <Plus className="h-4 w-4" aria-hidden="true" />
-                    <span>{t.actions.addNewClient}</span>
-                </button>
+                {isOwner && (
+                    <button
+                        type="button"
+                        onClick={openCreateModal}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-salon-teal px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-salon-teal-dark"
+                    >
+                        <Plus className="h-4 w-4" aria-hidden="true" />
+                        <span>{t.actions.addNewClient}</span>
+                    </button>
+                )}
             </div>
 
             <div className="grid gap-4 lg:grid-cols-12">
@@ -151,10 +188,13 @@ export function ClientsPage() {
                     <search>
                         <div className="relative">
                             <Search
-                                className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-slate-400"
+                                className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-salon-charcoal/45"
                                 aria-hidden="true"
                             />
-                            <label htmlFor="client-search-input" className="sr-only">
+                            <label
+                                htmlFor="client-search-input"
+                                className="sr-only"
+                            >
                                 Search clients by name or phone
                             </label>
                             <input
@@ -163,19 +203,19 @@ export function ClientsPage() {
                                 placeholder="Search by name or phone..."
                                 value={searchText}
                                 onChange={(e) => setSearchText(e.target.value)}
-                                className="w-full rounded-2xl border border-slate-300 bg-white py-2.5 pl-10 pr-4 text-slate-900"
+                                className="w-full rounded-2xl border border-salon-beige bg-white py-2.5 pl-10 pr-4 text-salon-charcoal focus:border-salon-teal"
                             />
                         </div>
                     </search>
 
-                    <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+                    <div className="divide-y divide-salon-beige/35 overflow-hidden rounded-2xl border border-salon-beige/65 bg-white shadow-xs">
                         {isLoading && (
-                            <p className="p-4 text-sm text-slate-500">
+                            <p className="p-4 text-sm text-salon-charcoal/60">
                                 Loading clients...
                             </p>
                         )}
                         {!isLoading && clients.length === 0 && (
-                            <p className="p-6 text-center text-sm text-slate-500">
+                            <p className="p-6 text-center text-sm text-salon-charcoal/60">
                                 {t.labels.noResults}
                             </p>
                         )}
@@ -185,20 +225,24 @@ export function ClientsPage() {
                                 <button
                                     key={client.id}
                                     type="button"
-                                    onClick={() => setSelectedClientId(client.id)}
-                                    className={`flex w-full items-center justify-between gap-2 px-4 py-3 text-left transition ${
-                                        selected ? "bg-teal-50" : "hover:bg-slate-50"
+                                    onClick={() =>
+                                        setSelectedClientId(client.id)
+                                    }
+                                    className={`flex w-full items-center justify-between gap-2 px-4 py-3 text-left transition-colors ${
+                                        selected
+                                            ? "bg-salon-mint/60"
+                                            : "hover:bg-salon-cream/65"
                                     }`}
                                 >
                                     <div className="min-w-0">
-                                        <p className="truncate text-sm font-bold text-slate-900">
+                                        <p className="truncate text-sm font-bold text-salon-charcoal">
                                             {client.name}
                                         </p>
-                                        <p className="text-xs text-slate-600">
+                                        <p className="text-xs text-salon-charcoal/65">
                                             {client.phone}
                                         </p>
                                     </div>
-                                    <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
+                                    <span className="shrink-0 rounded-full bg-salon-cream px-2.5 py-0.5 text-xs font-semibold text-salon-charcoal">
                                         {client.visitCount} visits
                                     </span>
                                 </button>
@@ -207,12 +251,12 @@ export function ClientsPage() {
                     </div>
                 </div>
 
-                {/* Selected Client Profile + Visit History */}
+                {/* Selected Client Profile + Visit & Payment History */}
                 <div className="lg:col-span-7">
                     {!selectedClient ? (
-                        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+                        <div className="rounded-2xl border border-dashed border-salon-beige bg-white p-8 text-center text-sm text-salon-charcoal/60">
                             <UserRound
-                                className="mx-auto h-8 w-8 text-slate-400"
+                                className="mx-auto h-8 w-8 text-salon-teal/50"
                                 aria-hidden="true"
                             />
                             <p className="mt-2">
@@ -220,16 +264,16 @@ export function ClientsPage() {
                             </p>
                         </div>
                     ) : (
-                        <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-                            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+                        <div className="space-y-4 rounded-2xl border border-salon-beige/65 bg-white p-5 shadow-xs">
+                            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-salon-beige/45 pb-4">
                                 <div>
-                                    <h2 className="text-lg font-bold text-slate-900">
+                                    <h2 className="font-serif text-xl font-semibold text-salon-charcoal">
                                         {selectedClient.name}
                                     </h2>
-                                    <div className="mt-1 flex flex-wrap items-center gap-3 text-sm text-slate-600">
+                                    <div className="mt-1 flex flex-wrap items-center gap-3 text-sm text-salon-charcoal/75">
                                         <a
                                             href={`tel:${selectedClient.phone}`}
-                                            className="inline-flex items-center gap-1 font-medium text-teal-800 hover:underline"
+                                            className="inline-flex items-center gap-1 font-medium text-salon-teal hover:underline"
                                         >
                                             <Phone
                                                 className="h-4 w-4"
@@ -243,7 +287,7 @@ export function ClientsPage() {
                                         {selectedClient.birthday && (
                                             <span className="inline-flex items-center gap-1">
                                                 <Cake
-                                                    className="h-4 w-4 text-rose-500"
+                                                    className="h-4 w-4 text-salon-teal"
                                                     aria-hidden="true"
                                                 />
                                                 <span>
@@ -258,67 +302,144 @@ export function ClientsPage() {
 
                                 <button
                                     type="button"
-                                    onClick={() => openEditModal(selectedClient)}
-                                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                                    onClick={() =>
+                                        openEditModal(
+                                            selectedClient,
+                                            isOwner ? "edit" : "notes",
+                                        )
+                                    }
+                                    className="inline-flex items-center gap-1.5 rounded-full border border-salon-beige bg-white px-4 py-2 text-xs font-semibold text-salon-charcoal hover:bg-salon-cream"
                                 >
-                                    <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
-                                    <span>{t.actions.edit}</span>
+                                    <Edit3
+                                        className="h-3.5 w-3.5 text-salon-teal"
+                                        aria-hidden="true"
+                                    />
+                                    <span>
+                                        {isOwner
+                                            ? t.actions.edit
+                                            : "Update Notes"}
+                                    </span>
                                 </button>
                             </div>
 
                             {/* Notes: Allergies, Preferences, Color Formulas */}
-                            <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5">
-                                <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-amber-900">
-                                    <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                            <div className="rounded-xl border border-salon-beige bg-salon-cream/80 p-3.5">
+                                <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-salon-teal">
+                                    <FileText
+                                        className="h-3.5 w-3.5"
+                                        aria-hidden="true"
+                                    />
                                     <span>{t.labels.notesHint}</span>
                                 </p>
-                                <p className="mt-1 text-sm text-amber-950">
+                                <p className="mt-1 text-sm text-salon-charcoal">
                                     {selectedClient.notes ||
                                         "No allergies or formula notes saved yet."}
                                 </p>
                             </div>
 
+                            {isOwner && (
+                                <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-3">
+                                    <div className="rounded-xl bg-salon-cream/65 p-3">
+                                        <p className="text-salon-charcoal/60">
+                                            Total Visits
+                                        </p>
+                                        <p className="mt-0.5 font-serif text-lg font-semibold text-salon-charcoal">
+                                            {selectedClient.visitCount}
+                                        </p>
+                                    </div>
+                                    <div className="rounded-xl bg-salon-cream/65 p-3">
+                                        <p className="text-salon-charcoal/60">
+                                            Last Visit
+                                        </p>
+                                        <p className="mt-0.5 font-semibold text-salon-charcoal">
+                                            {selectedClient.lastVisitAt
+                                                ? formatReadableDate(
+                                                      selectedClient.lastVisitAt,
+                                                  )
+                                                : "—"}
+                                        </p>
+                                    </div>
+                                    <div className="col-span-2 rounded-xl bg-salon-mint/55 p-3 sm:col-span-1">
+                                        <p className="text-salon-charcoal/70">
+                                            Lifetime Paid
+                                        </p>
+                                        <p className="mt-0.5 font-serif text-lg font-semibold text-salon-teal">
+                                            {formatMoney(totalClientPaid)}
+                                        </p>
+                                    </div>
+                                </div>
+                            )}
+
                             {/* Visit History */}
                             <div>
-                                <h3 className="text-sm font-bold text-slate-900">
-                                    Visit History
+                                <h3 className="font-serif text-base font-semibold text-salon-charcoal">
+                                    {isOwner
+                                        ? "Appointment & Payment History"
+                                        : "Your Service History with Client"}
                                 </h3>
                                 {historyLoading ? (
-                                    <p className="mt-2 text-xs text-slate-500">
+                                    <p className="mt-2 text-xs text-salon-charcoal/60">
                                         Loading visits...
                                     </p>
-                                ) : (historyData?.visits ?? []).length === 0 ? (
-                                    <p className="mt-2 text-xs text-slate-500">
+                                ) : visits.length === 0 ? (
+                                    <p className="mt-2 text-xs text-salon-charcoal/60">
                                         No recorded visits yet.
                                     </p>
                                 ) : (
                                     <ul className="mt-2 space-y-2.5">
-                                        {historyData!.visits.map((visit) => (
+                                        {visits.map((visit) => (
                                             <li
                                                 key={visit.appointmentId}
-                                                className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm"
+                                                className="rounded-xl border border-salon-beige/55 bg-salon-cream/45 p-3 text-sm"
                                             >
                                                 <div className="flex flex-wrap items-center justify-between gap-2">
-                                                    <span className="font-semibold text-slate-900">
+                                                    <span className="font-semibold text-salon-charcoal">
+                                                        BK-
+                                                        {String(
+                                                            visit.appointmentId,
+                                                        ).padStart(5, "0")}{" "}
+                                                        ·{" "}
                                                         {formatDateTimeLabel(
                                                             visit.startAt,
                                                         )}
                                                     </span>
-                                                    <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-700">
-                                                        {t.status[visit.status]}
-                                                    </span>
+                                                    <div className="flex items-center gap-1.5">
+                                                        <AppointmentStatusBadge
+                                                            status={visit.status}
+                                                        />
+                                                        <PaymentStatusBadge
+                                                            isPaid={
+                                                                visit.payment !==
+                                                                null
+                                                            }
+                                                        />
+                                                    </div>
                                                 </div>
-                                                <p className="mt-1 text-xs text-slate-600">
-                                                    Stylist: {visit.staffName} •{" "}
+                                                <p className="mt-1 text-xs text-salon-charcoal/75">
+                                                    Stylist: {visit.staffName} ·{" "}
                                                     {visit.services
                                                         .map((s) => s.name)
                                                         .join(", ")}
                                                 </p>
                                                 {visit.payment && (
-                                                    <p className="mt-1 text-xs font-semibold text-emerald-700">
-                                                        Paid {formatMoney(visit.payment.amount)} via{" "}
-                                                        {t.paymentMethods[visit.payment.method]} (
-                                                        {visit.payment.receiptNumber})
+                                                    <p className="mt-1 text-xs font-semibold text-salon-teal">
+                                                        Paid{" "}
+                                                        {formatMoney(
+                                                            visit.payment.amount,
+                                                        )}{" "}
+                                                        via{" "}
+                                                        {
+                                                            t.paymentMethods[
+                                                                visit.payment
+                                                                    .method
+                                                            ]
+                                                        }{" "}
+                                                        (
+                                                        {
+                                                            visit.payment
+                                                                .receiptNumber
+                                                        }
+                                                        )
                                                     </p>
                                                 )}
                                             </li>
@@ -334,94 +455,108 @@ export function ClientsPage() {
             <ModalDialog
                 open={modalMode !== null}
                 onClose={() => setModalMode(null)}
-                title={modalMode === "edit" ? "Edit Client" : "New Client"}
+                title={
+                    modalMode === "create"
+                        ? "New Client"
+                        : modalMode === "notes"
+                          ? "Update Allergies & Preferences"
+                          : "Edit Client"
+                }
             >
                 <form onSubmit={handleFormSubmit} className="space-y-3.5">
                     {formError && (
                         <div
                             role="alert"
-                            className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm text-rose-800"
+                            className="rounded-xl border border-salon-error-border bg-salon-error-bg px-3.5 py-2 text-sm text-salon-error"
                         >
                             {formError}
                         </div>
                     )}
 
-                    <div>
-                        <label
-                            htmlFor="client-name"
-                            className="block text-sm font-semibold text-slate-800"
-                        >
-                            Full Name *
-                        </label>
-                        <input
-                            id="client-name"
-                            type="text"
-                            required
-                            autoComplete="name"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2"
-                        />
-                    </div>
+                    {modalMode !== "notes" && (
+                        <>
+                            <div>
+                                <label
+                                    htmlFor="client-name"
+                                    className="block text-sm font-semibold text-salon-charcoal"
+                                >
+                                    Full Name *
+                                </label>
+                                <input
+                                    id="client-name"
+                                    type="text"
+                                    required
+                                    autoComplete="name"
+                                    value={name}
+                                    onChange={(e) => setName(e.target.value)}
+                                    className="mt-1 w-full rounded-xl border border-salon-beige px-3 py-2 text-salon-charcoal focus:border-salon-teal"
+                                />
+                            </div>
 
-                    <div>
-                        <label
-                            htmlFor="client-phone"
-                            className="block text-sm font-semibold text-slate-800"
-                        >
-                            Phone Number *
-                        </label>
-                        <input
-                            id="client-phone"
-                            type="tel"
-                            inputMode="tel"
-                            required
-                            autoComplete="tel"
-                            value={phone}
-                            onChange={(e) => setPhone(e.target.value)}
-                            className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2"
-                        />
-                    </div>
+                            <div>
+                                <label
+                                    htmlFor="client-phone"
+                                    className="block text-sm font-semibold text-salon-charcoal"
+                                >
+                                    Phone Number *
+                                </label>
+                                <input
+                                    id="client-phone"
+                                    type="tel"
+                                    inputMode="tel"
+                                    required
+                                    autoComplete="tel"
+                                    value={phone}
+                                    onChange={(e) => setPhone(e.target.value)}
+                                    className="mt-1 w-full rounded-xl border border-salon-beige px-3 py-2 text-salon-charcoal focus:border-salon-teal"
+                                />
+                            </div>
 
-                    <div className="grid gap-3 sm:grid-cols-2">
-                        <div>
-                            <label
-                                htmlFor="client-email"
-                                className="block text-sm font-semibold text-slate-800"
-                            >
-                                Email (optional)
-                            </label>
-                            <input
-                                id="client-email"
-                                type="email"
-                                autoComplete="email"
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2"
-                            />
-                        </div>
-                        <div>
-                            <label
-                                htmlFor="client-birthday"
-                                className="block text-sm font-semibold text-slate-800"
-                            >
-                                Birthday (optional)
-                            </label>
-                            <input
-                                id="client-birthday"
-                                type="date"
-                                autoComplete="bday"
-                                value={birthday}
-                                onChange={(e) => setBirthday(e.target.value)}
-                                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2"
-                            />
-                        </div>
-                    </div>
+                            <div className="grid gap-3 sm:grid-cols-2">
+                                <div>
+                                    <label
+                                        htmlFor="client-email"
+                                        className="block text-sm font-semibold text-salon-charcoal"
+                                    >
+                                        Email (optional)
+                                    </label>
+                                    <input
+                                        id="client-email"
+                                        type="email"
+                                        autoComplete="email"
+                                        value={email}
+                                        onChange={(e) =>
+                                            setEmail(e.target.value)
+                                        }
+                                        className="mt-1 w-full rounded-xl border border-salon-beige px-3 py-2 text-salon-charcoal focus:border-salon-teal"
+                                    />
+                                </div>
+                                <div>
+                                    <label
+                                        htmlFor="client-birthday"
+                                        className="block text-sm font-semibold text-salon-charcoal"
+                                    >
+                                        Birthday (optional)
+                                    </label>
+                                    <input
+                                        id="client-birthday"
+                                        type="date"
+                                        autoComplete="bday"
+                                        value={birthday}
+                                        onChange={(e) =>
+                                            setBirthday(e.target.value)
+                                        }
+                                        className="mt-1 w-full rounded-xl border border-salon-beige px-3 py-2 text-salon-charcoal focus:border-salon-teal"
+                                    />
+                                </div>
+                            </div>
+                        </>
+                    )}
 
                     <div>
                         <label
                             htmlFor="client-notes"
-                            className="block text-sm font-semibold text-slate-800"
+                            className="block text-sm font-semibold text-salon-charcoal"
                         >
                             Notes (allergies, preferences, color formulas)
                         </label>
@@ -430,22 +565,22 @@ export function ClientsPage() {
                             rows={3}
                             value={notes}
                             onChange={(e) => setNotes(e.target.value)}
-                            className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2"
+                            className="mt-1 w-full rounded-xl border border-salon-beige px-3 py-2 text-salon-charcoal focus:border-salon-teal"
                         />
                     </div>
 
-                    <div className="flex justify-end gap-2 border-t border-slate-200 pt-3">
+                    <div className="flex justify-end gap-2 border-t border-salon-beige/45 pt-3">
                         <button
                             type="button"
                             onClick={() => setModalMode(null)}
-                            className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700"
+                            className="rounded-full border border-salon-beige bg-white px-4 py-2 text-sm font-semibold text-salon-charcoal"
                         >
                             {t.actions.cancel}
                         </button>
                         <button
                             type="submit"
                             disabled={saveMutation.isPending}
-                            className="rounded-xl bg-teal-700 px-5 py-2 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-60"
+                            className="rounded-full bg-salon-teal px-5 py-2 text-sm font-semibold text-white hover:bg-salon-teal-dark disabled:opacity-60"
                         >
                             {saveMutation.isPending ? "Saving..." : t.actions.save}
                         </button>

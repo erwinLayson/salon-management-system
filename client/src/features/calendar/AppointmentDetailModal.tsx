@@ -1,11 +1,14 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import {
     AlertCircle,
     Banknote,
     CheckCircle2,
     CreditCard,
     Edit3,
+    History,
+    Mail,
     Phone,
+    PlayCircle,
     Receipt as ReceiptIcon,
     Smartphone,
     UserX,
@@ -13,6 +16,10 @@ import {
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { ModalDialog } from "../../components/ModalDialog.tsx";
+import {
+    AppointmentStatusBadge,
+    PaymentStatusBadge,
+} from "../../components/common/StatusBadge.tsx";
 import { useI18n } from "../../i18n/useI18n.ts";
 import {
     ApiError,
@@ -31,9 +38,12 @@ import { queryClient } from "../../lib/queryClient.ts";
 import type {
     Appointment,
     AppointmentStatus,
+    ClientProfile,
+    ClientVisit,
     PaymentMethod,
     Receipt,
 } from "../../types/salon.ts";
+import { useAuth } from "../auth/useAuth.ts";
 
 interface AppointmentDetailModalProps {
     appointment: Appointment | null;
@@ -55,13 +65,31 @@ function AppointmentDetailBody({
     onEdit,
     onOpenReceipt,
 }: BodyProps) {
+    const { user } = useAuth();
     const { t } = useI18n();
+    const isOwner = user?.role === "owner";
+    const canModifyAppointment =
+        isOwner || (user !== null && appointment.staffId === user.id);
+
     const [showCheckout, setShowCheckout] = useState(false);
     const [method, setMethod] = useState<PaymentMethod>("cash");
     const [amount, setAmount] = useState(() => String(appointment.totalPrice));
     const [paymentNotes, setPaymentNotes] = useState("");
     const [errorMsg, setErrorMsg] = useState<string | null>(null);
     const [payRequestId] = useState(() => generateClientRequestId());
+
+    const { data: clientHistoryData } = useQuery({
+        queryKey: ["client-history", appointment.clientId],
+        queryFn: () =>
+            apiRequest<{ client: ClientProfile; visits: ClientVisit[] }>(
+                `/clients/${appointment.clientId}/history`,
+            ),
+        enabled: appointment.clientId !== null,
+    });
+
+    const previousVisits = (clientHistoryData?.visits ?? [])
+        .filter((v) => v.appointmentId !== appointment.id)
+        .slice(0, 3);
 
     const statusMutation = useMutation({
         mutationFn: async (nextStatus: AppointmentStatus) =>
@@ -75,6 +103,7 @@ function AppointmentDetailBody({
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["appointments"] });
             await queryClient.invalidateQueries({ queryKey: ["sales"] });
+            await queryClient.invalidateQueries({ queryKey: ["dashboard"] });
             onClose();
         },
         onError: (err) => {
@@ -103,6 +132,7 @@ function AppointmentDetailBody({
         onSuccess: async (data) => {
             await queryClient.invalidateQueries({ queryKey: ["appointments"] });
             await queryClient.invalidateQueries({ queryKey: ["sales"] });
+            await queryClient.invalidateQueries({ queryKey: ["dashboard"] });
             await queryClient.invalidateQueries({ queryKey: ["clients"] });
             onClose();
             onOpenReceipt(data.receipt);
@@ -142,7 +172,9 @@ function AppointmentDetailBody({
         },
         onError: (err) => {
             setErrorMsg(
-                err instanceof ApiError ? err.message : "Could not load receipt.",
+                err instanceof ApiError
+                    ? err.message
+                    : "Could not load receipt.",
             );
         },
     });
@@ -158,39 +190,44 @@ function AppointmentDetailBody({
         paymentMutation.mutate();
     };
 
-    const statusBadgeClass: Record<AppointmentStatus, string> = {
-        booked: "bg-sky-100 text-sky-900",
-        completed: "bg-emerald-100 text-emerald-900",
-        cancelled: "bg-slate-200 text-slate-700",
-        no_show: "bg-rose-100 text-rose-900",
-    };
+    const isPaid = appointment.payment !== null;
+    const paidAmount = appointment.payment?.amount ?? 0;
+    const outstandingBalance =
+        isPaid ||
+        appointment.status === "cancelled" ||
+        appointment.status === "no_show"
+            ? 0
+            : appointment.totalPrice;
+
+    const canEditBooking =
+        canModifyAppointment &&
+        (appointment.status === "booked" || appointment.status === "in_progress");
 
     return (
         <div className="space-y-4">
             {errorMsg && (
                 <div
                     role="alert"
-                    className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-800"
+                    className="flex items-center gap-2 rounded-xl border border-salon-error-border bg-salon-error-bg px-3.5 py-2.5 text-sm text-salon-error"
                 >
                     <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{errorMsg}</span>
                 </div>
             )}
 
+            {/* Status, Reference, Stylist */}
             <div className="flex flex-wrap items-center gap-2">
-                <span
-                    className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                        statusBadgeClass[appointment.status]
-                    }`}
-                >
-                    {t.status[appointment.status]}
+                <span className="rounded-full bg-salon-cream px-3 py-1 text-xs font-bold tracking-wide text-salon-charcoal">
+                    {appointment.referenceCode}
                 </span>
+                <AppointmentStatusBadge status={appointment.status} />
+                <PaymentStatusBadge isPaid={isPaid} />
                 {appointment.isWalkIn && (
-                    <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">
+                    <span className="rounded-full border border-salon-beige bg-salon-cream px-2.5 py-0.5 text-xs font-semibold text-salon-charcoal">
                         {t.status.walkIn}
                     </span>
                 )}
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-800">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-salon-beige/70 bg-white px-3 py-1 text-xs font-semibold text-salon-charcoal">
                     <span
                         className="h-2.5 w-2.5 rounded-full"
                         style={{ backgroundColor: appointment.staffColorHex }}
@@ -200,27 +237,69 @@ function AppointmentDetailBody({
                 </span>
             </div>
 
-            {appointment.clientPhone && (
-                <a
-                    href={`tel:${appointment.clientPhone}`}
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-teal-800 hover:underline"
-                >
-                    <Phone className="h-4 w-4" aria-hidden="true" />
-                    <span>{appointment.clientPhone}</span>
-                </a>
-            )}
-
-            {appointment.clientNotes && (
-                <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-950">
-                    <p className="text-xs font-bold uppercase tracking-wide text-amber-800">
-                        Client Notes (Allergies &amp; Formulas)
-                    </p>
-                    <p className="mt-0.5">{appointment.clientNotes}</p>
+            {/* Client Information */}
+            <div className="space-y-1.5 rounded-xl border border-salon-beige/55 bg-white p-3.5 text-sm">
+                <p className="text-xs font-bold uppercase tracking-wider text-salon-teal">
+                    Client Information
+                </p>
+                <div className="flex flex-wrap items-center gap-3">
+                    {appointment.clientPhone && (
+                        <a
+                            href={`tel:${appointment.clientPhone}`}
+                            className="inline-flex items-center gap-1.5 font-medium text-salon-teal hover:underline"
+                        >
+                            <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>{appointment.clientPhone}</span>
+                        </a>
+                    )}
+                    {appointment.clientEmail && (
+                        <span className="inline-flex items-center gap-1.5 text-xs text-salon-charcoal/75">
+                            <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>{appointment.clientEmail}</span>
+                        </span>
+                    )}
                 </div>
-            )}
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-                <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                {appointment.clientNotes && (
+                    <div className="mt-2 rounded-lg border border-salon-beige bg-salon-cream px-3 py-2 text-xs text-salon-charcoal">
+                        <p className="font-bold uppercase tracking-wide text-salon-teal">
+                            Notes, Allergies &amp; Color Formulas
+                        </p>
+                        <p className="mt-0.5">{appointment.clientNotes}</p>
+                    </div>
+                )}
+
+                {previousVisits.length > 0 && (
+                    <div className="mt-2 border-t border-salon-beige/40 pt-2">
+                        <p className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-salon-charcoal/65">
+                            <History className="h-3.5 w-3.5 text-salon-teal" aria-hidden="true" />
+                            <span>Recent Previous Visits</span>
+                        </p>
+                        <ul className="mt-1 space-y-1 text-xs text-salon-charcoal/80">
+                            {previousVisits.map((v) => (
+                                <li
+                                    key={v.appointmentId}
+                                    className="flex items-center justify-between gap-2"
+                                >
+                                    <span className="truncate">
+                                        {formatDateTimeLabel(v.startAt)} ·{" "}
+                                        {v.services
+                                            .map((s) => s.name)
+                                            .join(", ")}
+                                    </span>
+                                    <span className="shrink-0 text-[11px] text-salon-charcoal/60">
+                                        {t.status[v.status]}
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                )}
+            </div>
+
+            {/* Service Information */}
+            <div className="rounded-xl border border-salon-beige/55 bg-salon-cream/65 p-3.5">
+                <p className="text-xs font-bold uppercase tracking-wide text-salon-charcoal/65">
                     Services ({formatDuration(appointment.totalDurationMinutes)})
                 </p>
                 <ul className="mt-2 space-y-1.5 text-sm">
@@ -231,34 +310,65 @@ function AppointmentDetailBody({
                         >
                             <span>
                                 {svc.name}{" "}
-                                <span className="text-xs text-slate-500">
+                                <span className="text-xs text-salon-charcoal/60">
                                     ({svc.durationMinutes}m)
                                 </span>
                             </span>
-                            <span className="font-semibold">
+                            <span className="font-semibold text-salon-charcoal">
                                 {formatMoney(svc.price)}
                             </span>
                         </li>
                     ))}
                 </ul>
-                <div className="mt-2.5 flex justify-between border-t border-slate-200 pt-2 text-base font-bold">
-                    <span>Total</span>
+                <div className="mt-2.5 flex justify-between border-t border-salon-beige/50 pt-2 text-base font-bold text-salon-charcoal">
+                    <span>Total Price</span>
                     <span>{formatMoney(appointment.totalPrice)}</span>
                 </div>
             </div>
 
+            {/* Payment Information */}
+            <div className="grid grid-cols-2 gap-2 rounded-xl border border-salon-beige/55 bg-white p-3.5 text-xs sm:grid-cols-4">
+                <div>
+                    <p className="text-salon-charcoal/60">Amount Paid</p>
+                    <p className="mt-0.5 font-semibold text-salon-teal">
+                        {formatMoney(paidAmount)}
+                    </p>
+                </div>
+                <div>
+                    <p className="text-salon-charcoal/60">Balance Due</p>
+                    <p className="mt-0.5 font-semibold text-salon-charcoal">
+                        {formatMoney(outstandingBalance)}
+                    </p>
+                </div>
+                <div>
+                    <p className="text-salon-charcoal/60">Method</p>
+                    <p className="mt-0.5 font-semibold text-salon-charcoal">
+                        {appointment.payment
+                            ? t.paymentMethods[appointment.payment.method]
+                            : "—"}
+                    </p>
+                </div>
+                <div>
+                    <p className="text-salon-charcoal/60">Payment Status</p>
+                    <p className="mt-0.5 font-semibold text-salon-charcoal">
+                        {isPaid ? t.status.paid : t.status.unpaid}
+                    </p>
+                </div>
+            </div>
+
             {appointment.notes && (
-                <p className="text-sm text-slate-600">
+                <p className="text-sm text-salon-charcoal/75">
                     Visit note: {appointment.notes}
                 </p>
             )}
 
+            {/* Checkout Form */}
             {showCheckout && !appointment.payment && (
                 <form
                     onSubmit={handlePaymentSubmit}
-                    className="space-y-3 rounded-xl border border-teal-200 bg-teal-50/60 p-4"
+                    className="space-y-3 rounded-xl border border-salon-teal/35 bg-salon-mint/45 p-4"
                 >
-                    <h2 className="text-sm font-bold text-slate-900">
+                    <h2 className="font-serif text-base font-semibold text-salon-charcoal">
                         Record Payment
                     </h2>
                     <div className="grid grid-cols-3 gap-2">
@@ -289,10 +399,10 @@ function AppointmentDetailBody({
                                     type="button"
                                     aria-pressed={active}
                                     onClick={() => setMethod(opt.id)}
-                                    className={`flex flex-col items-center justify-center gap-1 rounded-xl border py-2.5 text-xs font-semibold ${
+                                    className={`flex flex-col items-center justify-center gap-1 rounded-xl border py-2.5 text-xs font-semibold transition-colors ${
                                         active
-                                            ? "border-teal-700 bg-teal-700 text-white"
-                                            : "border-slate-200 bg-white text-slate-700"
+                                            ? "border-salon-teal bg-salon-teal text-white"
+                                            : "border-salon-beige bg-white text-salon-charcoal"
                                     }`}
                                 >
                                     <Icon className="h-4 w-4" aria-hidden="true" />
@@ -305,7 +415,7 @@ function AppointmentDetailBody({
                     <div>
                         <label
                             htmlFor="checkout-amount"
-                            className="block text-xs font-semibold text-slate-700"
+                            className="block text-xs font-semibold text-salon-charcoal"
                         >
                             Amount Received
                         </label>
@@ -318,14 +428,14 @@ function AppointmentDetailBody({
                             required
                             value={amount}
                             onChange={(e) => setAmount(e.target.value)}
-                            className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 font-semibold"
+                            className="mt-1 w-full rounded-xl border border-salon-beige bg-white px-3 py-2 font-semibold text-salon-charcoal focus:border-salon-teal"
                         />
                     </div>
 
                     <div>
                         <label
                             htmlFor="checkout-notes"
-                            className="block text-xs font-semibold text-slate-700"
+                            className="block text-xs font-semibold text-salon-charcoal"
                         >
                             Payment Note (optional)
                         </label>
@@ -335,7 +445,7 @@ function AppointmentDetailBody({
                             placeholder="e.g., GCash ref #..."
                             value={paymentNotes}
                             onChange={(e) => setPaymentNotes(e.target.value)}
-                            className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2"
+                            className="mt-1 w-full rounded-xl border border-salon-beige bg-white px-3 py-2 text-salon-charcoal focus:border-salon-teal"
                         />
                     </div>
 
@@ -343,14 +453,14 @@ function AppointmentDetailBody({
                         <button
                             type="button"
                             onClick={() => setShowCheckout(false)}
-                            className="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700"
+                            className="flex-1 rounded-full border border-salon-beige bg-white px-3 py-2.5 text-sm font-semibold text-salon-charcoal"
                         >
                             Back
                         </button>
                         <button
                             type="submit"
                             disabled={paymentMutation.isPending}
-                            className="flex-1 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-60"
+                            className="flex-1 rounded-full bg-salon-teal px-4 py-2.5 text-sm font-semibold text-white hover:bg-salon-teal-dark disabled:opacity-60"
                         >
                             {paymentMutation.isPending
                                 ? "Saving..."
@@ -360,15 +470,16 @@ function AppointmentDetailBody({
                 </form>
             )}
 
-            {!showCheckout && (
-                <div className="space-y-2 border-t border-slate-200 pt-3">
+            {/* Role & Status Gated Actions */}
+            {!showCheckout && canModifyAppointment && (
+                <div className="space-y-2 border-t border-salon-beige/45 pt-3">
                     {appointment.payment ? (
                         <button
                             type="button"
                             onClick={() =>
                                 viewReceiptMutation.mutate(appointment.payment!.id)
                             }
-                            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-3 text-sm font-semibold text-white hover:bg-teal-800"
+                            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-salon-teal px-4 py-3 text-sm font-semibold text-white hover:bg-salon-teal-dark"
                         >
                             <ReceiptIcon className="h-4 w-4" aria-hidden="true" />
                             <span>
@@ -383,7 +494,7 @@ function AppointmentDetailBody({
                                     <button
                                         type="button"
                                         onClick={() => setShowCheckout(true)}
-                                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-3 text-sm font-semibold text-white hover:bg-teal-800"
+                                        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-salon-teal px-4 py-3 text-sm font-semibold text-white hover:bg-salon-teal-dark"
                                     >
                                         <Banknote
                                             className="h-4 w-4"
@@ -397,38 +508,62 @@ function AppointmentDetailBody({
                                 )}
 
                             <div className="grid grid-cols-2 gap-2">
-                                {appointment.status === "booked" && (
+                                {canEditBooking && (
                                     <button
                                         type="button"
                                         onClick={() => {
                                             onClose();
                                             onEdit(appointment);
                                         }}
-                                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-salon-beige bg-white px-3 py-2.5 text-xs font-semibold text-salon-charcoal hover:bg-salon-cream sm:text-sm"
                                     >
                                         <Edit3
+                                            className="h-4 w-4 text-salon-teal"
+                                            aria-hidden="true"
+                                        />
+                                        <span>
+                                            {isOwner
+                                                ? "Edit / Reassign"
+                                                : t.actions.reschedule}
+                                        </span>
+                                    </button>
+                                )}
+
+                                {appointment.status === "booked" && (
+                                    <button
+                                        type="button"
+                                        disabled={statusMutation.isPending}
+                                        onClick={() =>
+                                            statusMutation.mutate("in_progress")
+                                        }
+                                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-salon-teal/35 bg-salon-mint/60 px-3 py-2.5 text-xs font-semibold text-salon-teal hover:bg-salon-mint sm:text-sm"
+                                    >
+                                        <PlayCircle
                                             className="h-4 w-4"
                                             aria-hidden="true"
                                         />
-                                        <span>{t.actions.reschedule}</span>
+                                        <span>Start Service</span>
                                     </button>
                                 )}
-                                {appointment.status === "booked" && (
+
+                                {(appointment.status === "booked" ||
+                                    appointment.status === "in_progress") && (
                                     <button
                                         type="button"
                                         disabled={statusMutation.isPending}
                                         onClick={() =>
                                             statusMutation.mutate("completed")
                                         }
-                                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2.5 text-sm font-semibold text-emerald-900 hover:bg-emerald-100"
+                                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-salon-teal bg-salon-teal/10 px-3 py-2.5 text-xs font-semibold text-salon-teal hover:bg-salon-mint sm:text-sm"
                                     >
                                         <CheckCircle2
                                             className="h-4 w-4"
                                             aria-hidden="true"
                                         />
-                                        <span>Mark Done</span>
+                                        <span>Mark Completed</span>
                                     </button>
                                 )}
+
                                 {appointment.status === "booked" && (
                                     <button
                                         type="button"
@@ -436,7 +571,7 @@ function AppointmentDetailBody({
                                         onClick={() =>
                                             statusMutation.mutate("no_show")
                                         }
-                                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-sm font-semibold text-rose-800 hover:bg-rose-100"
+                                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-salon-error-border bg-salon-error-bg px-3 py-2.5 text-xs font-semibold text-salon-error sm:text-sm"
                                     >
                                         <UserX
                                             className="h-4 w-4"
@@ -445,14 +580,16 @@ function AppointmentDetailBody({
                                         <span>{t.status.no_show}</span>
                                     </button>
                                 )}
-                                {appointment.status === "booked" && (
+
+                                {(appointment.status === "booked" ||
+                                    appointment.status === "in_progress") && (
                                     <button
                                         type="button"
                                         disabled={statusMutation.isPending}
                                         onClick={() =>
                                             statusMutation.mutate("cancelled")
                                         }
-                                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-100 px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-200"
+                                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-salon-beige bg-salon-cream px-3 py-2.5 text-xs font-semibold text-salon-charcoal/80 hover:bg-salon-beige/30 sm:text-sm"
                                     >
                                         <XCircle
                                             className="h-4 w-4"
@@ -483,7 +620,7 @@ export function AppointmentDetailModal({
             title={appointment?.clientName ?? "Walk-in Client"}
             subtitle={
                 appointment
-                    ? `${formatDateTimeLabel(appointment.startAt)} – ${formatTimeLabel(appointment.endAt)}`
+                    ? `${appointment.referenceCode} · ${formatDateTimeLabel(appointment.startAt)} – ${formatTimeLabel(appointment.endAt)}`
                     : undefined
             }
         >

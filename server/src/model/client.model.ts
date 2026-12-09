@@ -90,15 +90,36 @@ function mapClient(row: ClientRow): ClientDTO {
     };
 }
 
-export async function searchClients(queryText: string): Promise<ClientDTO[]> {
+export async function searchClients(
+    queryText: string,
+    scopedStaffId?: number,
+): Promise<ClientDTO[]> {
     const trimmed = queryText.trim();
     const hasFilter = trimmed.length > 0;
     const likePattern = `%${trimmed}%`;
 
-    const whereClause = hasFilter
-        ? "WHERE c.name LIKE ? OR c.phone LIKE ?"
-        : "";
-    const params = hasFilter ? [likePattern, likePattern] : [];
+    const conditions: string[] = [];
+    const params: unknown[] = [];
+
+    const joinCondition =
+        scopedStaffId !== undefined
+            ? "LEFT JOIN appointments a ON a.client_id = c.id AND a.staff_id = ?"
+            : "LEFT JOIN appointments a ON a.client_id = c.id";
+    if (scopedStaffId !== undefined) {
+        params.push(scopedStaffId);
+        conditions.push(
+            "EXISTS (SELECT 1 FROM appointments sa WHERE sa.client_id = c.id AND sa.staff_id = ?)",
+        );
+        params.push(scopedStaffId);
+    }
+
+    if (hasFilter) {
+        conditions.push("(c.name LIKE ? OR c.phone LIKE ?)");
+        params.push(likePattern, likePattern);
+    }
+
+    const whereClause =
+        conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
 
     const [rows] = await pool.query<ClientRow[]>(
         `SELECT
@@ -112,7 +133,7 @@ export async function searchClients(queryText: string): Promise<ClientDTO[]> {
             COUNT(CASE WHEN a.status != 'cancelled' THEN a.id END) AS visit_count,
             MAX(CASE WHEN a.status != 'cancelled' THEN a.start_at END) AS last_visit_at
          FROM clients c
-         LEFT JOIN appointments a ON a.client_id = c.id
+         ${joinCondition}
          ${whereClause}
          GROUP BY c.id
          ORDER BY c.name ASC
@@ -126,7 +147,15 @@ export async function searchClients(queryText: string): Promise<ClientDTO[]> {
 export async function findClientById(
     id: number,
     conn: DbConn = pool,
+    scopedStaffId?: number,
 ): Promise<ClientDTO | null> {
+    const joinCondition =
+        scopedStaffId !== undefined
+            ? "LEFT JOIN appointments a ON a.client_id = c.id AND a.staff_id = ?"
+            : "LEFT JOIN appointments a ON a.client_id = c.id";
+    const params: unknown[] =
+        scopedStaffId !== undefined ? [scopedStaffId, id] : [id];
+
     const [rows] = await conn.query<ClientRow[]>(
         `SELECT
             c.id,
@@ -139,13 +168,28 @@ export async function findClientById(
             COUNT(CASE WHEN a.status != 'cancelled' THEN a.id END) AS visit_count,
             MAX(CASE WHEN a.status != 'cancelled' THEN a.start_at END) AS last_visit_at
          FROM clients c
-         LEFT JOIN appointments a ON a.client_id = c.id
+         ${joinCondition}
          WHERE c.id = ?
          GROUP BY c.id
          LIMIT 1`,
-        [id],
+        params,
     );
     return rows[0] ? mapClient(rows[0]) : null;
+}
+
+export async function staffHasClientAppointment(
+    clientId: number,
+    staffId: number,
+    conn: DbConn = pool,
+): Promise<boolean> {
+    const [rows] = await conn.query<RowDataPacket[]>(
+        `SELECT 1 AS ok
+         FROM appointments
+         WHERE client_id = ? AND staff_id = ?
+         LIMIT 1`,
+        [clientId, staffId],
+    );
+    return rows.length > 0;
 }
 
 export async function findClientIdByPhone(
@@ -231,7 +275,12 @@ export async function updateClientById(
 
 export async function findClientVisitHistory(
     clientId: number,
+    scopedStaffId?: number,
 ): Promise<ClientVisitDTO[]> {
+    const staffClause = scopedStaffId !== undefined ? "AND a.staff_id = ?" : "";
+    const params: unknown[] =
+        scopedStaffId !== undefined ? [clientId, scopedStaffId] : [clientId];
+
     const [visitRows] = await pool.query<VisitRow[]>(
         `SELECT
             a.id AS appointment_id,
@@ -251,8 +300,9 @@ export async function findClientVisitHistory(
          INNER JOIN users u ON u.id = a.staff_id
          LEFT JOIN payments p ON p.appointment_id = a.id
          WHERE a.client_id = ?
+           ${staffClause}
          ORDER BY a.start_at DESC`,
-        [clientId],
+        params,
     );
 
     if (visitRows.length === 0) {

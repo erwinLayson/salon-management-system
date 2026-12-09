@@ -14,9 +14,11 @@ export interface AppointmentServiceSnapshotDTO {
 
 export interface AppointmentDTO {
     id: number;
+    referenceCode: string;
     clientId: number | null;
     clientName: string | null;
     clientPhone: string | null;
+    clientEmail: string | null;
     clientNotes: string | null;
     staffId: number;
     staffName: string;
@@ -43,6 +45,7 @@ interface AppointmentRow extends RowDataPacket {
     client_id: number | null;
     client_name: string | null;
     client_phone: string | null;
+    client_email: string | null;
     client_notes: string | null;
     staff_id: number;
     staff_name: string;
@@ -119,9 +122,11 @@ async function hydrateAppointments(
 
         return {
             id: r.id,
+            referenceCode: `BK-${String(r.id).padStart(5, "0")}`,
             clientId: r.client_id,
             clientName: r.client_name,
             clientPhone: r.client_phone,
+            clientEmail: r.client_email,
             clientNotes: r.client_notes,
             staffId: r.staff_id,
             staffName: r.staff_name,
@@ -158,6 +163,7 @@ const APPOINTMENT_SELECT = `
         a.client_id,
         c.name AS client_name,
         c.phone AS client_phone,
+        c.email AS client_email,
         c.notes AS client_notes,
         a.staff_id,
         u.name AS staff_name,
@@ -251,7 +257,7 @@ export async function findOverlappingBookedAppointment(
          FROM appointments a
          INNER JOIN users u ON u.id = a.staff_id
          WHERE a.staff_id = ?
-           AND a.status = 'booked'
+           AND a.status IN ('booked', 'in_progress')
            AND a.start_at < ?
            AND a.end_at > ?
            ${excludeClause}
@@ -280,7 +286,7 @@ export async function findBookedSlotsForDate(
         `SELECT staff_id, start_at, end_at
          FROM appointments
          WHERE staff_id IN (?)
-           AND status = 'booked'
+           AND status IN ('booked', 'in_progress')
            AND start_at < ?
            AND end_at > ?
          ORDER BY start_at ASC`,
@@ -409,4 +415,63 @@ export async function updateAppointmentStatusRow(
         status,
         id,
     ]);
+}
+
+export async function findAppointmentsByStaff(
+    staffId: number,
+    limit = 40,
+): Promise<AppointmentDTO[]> {
+    const [rows] = await pool.query<AppointmentRow[]>(
+        `${APPOINTMENT_SELECT}
+         WHERE a.staff_id = ?
+         ORDER BY a.start_at DESC, a.id DESC
+         LIMIT ?`,
+        [staffId, limit],
+    );
+    return hydrateAppointments(rows);
+}
+
+export async function findUpcomingAppointments(params: {
+    fromDateTime: string;
+    limit?: number;
+    staffId?: number;
+}): Promise<AppointmentDTO[]> {
+    const conditions = [
+        "a.start_at >= ?",
+        "a.status IN ('booked', 'in_progress')",
+    ];
+    const queryParams: unknown[] = [params.fromDateTime];
+
+    if (params.staffId !== undefined) {
+        conditions.push("a.staff_id = ?");
+        queryParams.push(params.staffId);
+    }
+
+    queryParams.push(params.limit ?? 8);
+
+    const [rows] = await pool.query<AppointmentRow[]>(
+        `${APPOINTMENT_SELECT}
+         WHERE ${conditions.join(" AND ")}
+         ORDER BY a.start_at ASC, a.id ASC
+         LIMIT ?`,
+        queryParams,
+    );
+
+    return hydrateAppointments(rows);
+}
+
+export async function findUnpaidAppointmentsInRange(
+    startDateTime: string,
+    endDateTime: string,
+): Promise<AppointmentDTO[]> {
+    const [rows] = await pool.query<AppointmentRow[]>(
+        `${APPOINTMENT_SELECT}
+         WHERE a.start_at >= ?
+           AND a.start_at <= ?
+           AND a.status IN ('booked', 'in_progress', 'completed')
+           AND p.id IS NULL
+         ORDER BY a.start_at ASC, a.id ASC`,
+        [startDateTime, endDateTime],
+    );
+    return hydrateAppointments(rows);
 }

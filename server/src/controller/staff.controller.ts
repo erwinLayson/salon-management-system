@@ -3,6 +3,7 @@ import { sendSuccess } from "../helper/response.ts";
 import {
     createStaffMember,
     listStaff,
+    listStaffAppointments,
     setStaffSchedule,
     setStaffServices,
     updateStaffMember,
@@ -52,4 +53,13 @@ export async function putStaffServices(
     const body = req.body as UpdateStaffServicesInput;
     const member = await setStaffServices(id, body);
     sendSuccess(res, { staffMember: member }, 200, "Staff services updated.");
+}
+
+export async function getStaffAppointments(
+    _req: Request,
+    res: Response,
+): Promise<void> {
+    const { id } = res.locals["params"] as IdParam;
+    const data = await listStaffAppointments(id);
+    sendSuccess(res, data);
 }

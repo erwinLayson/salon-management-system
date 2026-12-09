@@ -1,19 +1,29 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Clock, Edit3, Plus, Scissors } from "lucide-react";
+import { Clock, Edit3, History, Plus, Power, Scissors } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { ModalDialog } from "../../components/ModalDialog.tsx";
+import {
+    AppointmentStatusBadge,
+    PaymentStatusBadge,
+} from "../../components/common/StatusBadge.tsx";
 import { useI18n } from "../../i18n/useI18n.ts";
 import { ApiError, apiRequest } from "../../lib/api.ts";
-import { DAY_LABELS, formatTimeLabel } from "../../lib/dateFormat.ts";
+import {
+    DAY_LABELS,
+    formatDateTimeLabel,
+    formatMoney,
+    formatTimeLabel,
+} from "../../lib/dateFormat.ts";
 import { queryClient } from "../../lib/queryClient.ts";
 import type {
+    Appointment,
     ServiceItem,
     StaffMember,
     StaffSchedule,
 } from "../../types/salon.ts";
 
 const COLOR_SWATCHES = [
-    "#0F766E",
+    "#076B61",
     "#E11D48",
     "#2563EB",
     "#9333EA",
@@ -46,7 +56,7 @@ export function StaffPage() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [role, setRole] = useState<"owner" | "staff">("staff");
-    const [colorHex, setColorHex] = useState(COLOR_SWATCHES[1]!);
+    const [colorHex, setColorHex] = useState(COLOR_SWATCHES[0]!);
     const [isActive, setIsActive] = useState(true);
     const [profileError, setProfileError] = useState<string | null>(null);
 
@@ -61,6 +71,10 @@ export function StaffPage() {
     );
     const [draftServiceIds, setDraftServiceIds] = useState<number[]>([]);
 
+    const [historyTarget, setHistoryTarget] = useState<StaffMember | null>(
+        null,
+    );
+
     const { data: staffData, isLoading } = useQuery({
         queryKey: ["staff", true],
         queryFn: () =>
@@ -70,6 +84,16 @@ export function StaffPage() {
     const { data: servicesData } = useQuery({
         queryKey: ["services", false],
         queryFn: () => apiRequest<{ services: ServiceItem[] }>("/services"),
+    });
+
+    const { data: staffHistoryData, isLoading: staffHistoryLoading } = useQuery({
+        queryKey: ["staff", "appointments", historyTarget?.id],
+        queryFn: () =>
+            apiRequest<{
+                staffMember: StaffMember;
+                appointments: Appointment[];
+            }>(`/staff/${historyTarget!.id}/appointments`),
+        enabled: historyTarget !== null,
     });
 
     const staffList = staffData?.staff ?? [];
@@ -83,7 +107,7 @@ export function StaffPage() {
         setEmail("");
         setPassword("");
         setRole("staff");
-        setColorHex("#E11D48");
+        setColorHex("#076B61");
         setIsActive(true);
         setProfileError(null);
     };
@@ -143,6 +167,17 @@ export function StaffPage() {
         },
     });
 
+    const toggleActiveMutation = useMutation({
+        mutationFn: (member: StaffMember) =>
+            apiRequest(`/staff/${member.id}`, {
+                method: "PATCH",
+                body: JSON.stringify({ isActive: !member.isActive }),
+            }),
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: ["staff"] });
+        },
+    });
+
     const saveScheduleMutation = useMutation({
         mutationFn: async () => {
             if (!scheduleTarget) return;
@@ -186,19 +221,23 @@ export function StaffPage() {
 
     return (
         <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-salon-beige/65 bg-white p-4 shadow-xs sm:p-5">
                 <div>
-                    <h1 className="text-xl font-bold text-slate-900">
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-salon-teal">
+                        Team Management
+                    </p>
+                    <h1 className="font-serif text-2xl font-semibold text-salon-charcoal">
                         {t.nav.staff}
                     </h1>
-                    <p className="text-sm text-slate-600">
-                        Stylist profiles, offered services, and working hours
+                    <p className="text-sm text-salon-charcoal/70">
+                        Stylist accounts, assigned services, availability, and
+                        appointment history
                     </p>
                 </div>
                 <button
                     type="button"
                     onClick={openCreate}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-salon-teal px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-salon-teal-dark"
                 >
                     <Plus className="h-4 w-4" aria-hidden="true" />
                     <span>+ Add Staff</span>
@@ -206,7 +245,7 @@ export function StaffPage() {
             </div>
 
             {isLoading ? (
-                <p className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
+                <p className="rounded-2xl border border-salon-beige/65 bg-white p-6 text-sm text-salon-charcoal/60">
                     Loading team...
                 </p>
             ) : (
@@ -214,38 +253,46 @@ export function StaffPage() {
                     {staffList.map((member) => (
                         <section
                             key={member.id}
-                            className={`rounded-2xl border bg-white p-4 shadow-xs ${
+                            className={`rounded-2xl border bg-white p-5 shadow-xs ${
                                 member.isActive
-                                    ? "border-slate-200"
-                                    : "border-slate-200 opacity-65"
+                                    ? "border-salon-beige/65"
+                                    : "border-salon-beige/45 opacity-70"
                             }`}
                         >
                             <div className="flex items-start justify-between gap-2">
                                 <div className="flex items-center gap-2.5">
                                     <span
                                         className="h-4 w-4 shrink-0 rounded-full"
-                                        style={{ backgroundColor: member.colorHex }}
+                                        style={{
+                                            backgroundColor: member.colorHex,
+                                        }}
                                         aria-hidden="true"
                                     />
                                     <div>
-                                        <h2 className="text-base font-bold text-slate-900">
+                                        <h2 className="font-serif text-lg font-semibold text-salon-charcoal">
                                             {member.name}
                                         </h2>
-                                        <p className="text-xs text-slate-500">
-                                            {member.role === "owner" ? "Owner" : "Stylist"} •{" "}
-                                            {member.email || member.phone}
+                                        <p className="text-xs text-salon-charcoal/65">
+                                            {member.role === "owner"
+                                                ? "Owner"
+                                                : "Stylist"}{" "}
+                                            · {member.email || member.phone}
                                         </p>
                                     </div>
                                 </div>
-                                {!member.isActive && (
-                                    <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-rose-800">
-                                        Inactive
-                                    </span>
-                                )}
+                                <span
+                                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                                        member.isActive
+                                            ? "bg-salon-mint text-salon-teal"
+                                            : "border border-salon-error-border bg-salon-error-bg text-salon-error"
+                                    }`}
+                                >
+                                    {member.isActive ? "Active" : "Inactive"}
+                                </span>
                             </div>
 
-                            <div className="mt-3 text-xs text-slate-600">
-                                <p className="font-semibold text-slate-800">
+                            <div className="mt-3 text-xs text-salon-charcoal/75">
+                                <p className="font-semibold text-salon-charcoal">
                                     Offered services ({member.serviceIds.length}):
                                 </p>
                                 <p className="mt-0.5">
@@ -258,8 +305,8 @@ export function StaffPage() {
                                 </p>
                             </div>
 
-                            <div className="mt-3 text-xs text-slate-600">
-                                <p className="font-semibold text-slate-800">
+                            <div className="mt-3 text-xs text-salon-charcoal/75">
+                                <p className="font-semibold text-salon-charcoal">
                                     Working days:
                                 </p>
                                 <p className="mt-0.5">
@@ -273,13 +320,16 @@ export function StaffPage() {
                                 </p>
                             </div>
 
-                            <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-3">
+                            <div className="mt-4 flex flex-wrap gap-2 border-t border-salon-beige/40 pt-3">
                                 <button
                                     type="button"
                                     onClick={() => openEdit(member)}
-                                    className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                                    className="inline-flex items-center gap-1 rounded-xl border border-salon-beige/70 bg-white px-3 py-2 text-xs font-semibold text-salon-charcoal hover:bg-salon-cream"
                                 >
-                                    <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
+                                    <Edit3
+                                        className="h-3.5 w-3.5 text-salon-teal"
+                                        aria-hidden="true"
+                                    />
                                     <span>Profile</span>
                                 </button>
                                 <button
@@ -288,10 +338,10 @@ export function StaffPage() {
                                         setServicesTarget(member);
                                         setDraftServiceIds(member.serviceIds);
                                     }}
-                                    className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                                    className="inline-flex items-center gap-1 rounded-xl border border-salon-beige/70 bg-white px-3 py-2 text-xs font-semibold text-salon-charcoal hover:bg-salon-cream"
                                 >
                                     <Scissors
-                                        className="h-3.5 w-3.5"
+                                        className="h-3.5 w-3.5 text-salon-teal"
                                         aria-hidden="true"
                                     />
                                     <span>Services</span>
@@ -305,10 +355,46 @@ export function StaffPage() {
                                         );
                                         setScheduleError(null);
                                     }}
-                                    className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                                    className="inline-flex items-center gap-1 rounded-xl border border-salon-beige/70 bg-white px-3 py-2 text-xs font-semibold text-salon-charcoal hover:bg-salon-cream"
                                 >
-                                    <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                                    <Clock
+                                        className="h-3.5 w-3.5 text-salon-teal"
+                                        aria-hidden="true"
+                                    />
                                     <span>Schedule</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setHistoryTarget(member)}
+                                    className="inline-flex items-center gap-1 rounded-xl border border-salon-beige/70 bg-white px-3 py-2 text-xs font-semibold text-salon-charcoal hover:bg-salon-cream"
+                                >
+                                    <History
+                                        className="h-3.5 w-3.5 text-salon-teal"
+                                        aria-hidden="true"
+                                    />
+                                    <span>History</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    disabled={toggleActiveMutation.isPending}
+                                    onClick={() =>
+                                        toggleActiveMutation.mutate(member)
+                                    }
+                                    className={`inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold ${
+                                        member.isActive
+                                            ? "border-salon-error-border bg-salon-error-bg text-salon-error"
+                                            : "border-salon-teal/35 bg-salon-mint text-salon-teal"
+                                    }`}
+                                >
+                                    <Power
+                                        className="h-3.5 w-3.5"
+                                        aria-hidden="true"
+                                    />
+                                    <span>
+                                        {member.isActive
+                                            ? t.actions.deactivate
+                                            : t.actions.reactivate}
+                                    </span>
                                 </button>
                             </div>
                         </section>
@@ -330,7 +416,7 @@ export function StaffPage() {
                     {profileError && (
                         <div
                             role="alert"
-                            className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm text-rose-800"
+                            className="rounded-xl border border-salon-error-border bg-salon-error-bg px-3.5 py-2 text-sm text-salon-error"
                         >
                             {profileError}
                         </div>
@@ -339,7 +425,7 @@ export function StaffPage() {
                     <div>
                         <label
                             htmlFor="staff-name"
-                            className="block text-sm font-semibold text-slate-800"
+                            className="block text-sm font-semibold text-salon-charcoal"
                         >
                             Full Name *
                         </label>
@@ -349,7 +435,7 @@ export function StaffPage() {
                             required
                             value={name}
                             onChange={(e) => setName(e.target.value)}
-                            className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2"
+                            className="mt-1 w-full rounded-xl border border-salon-beige px-3 py-2 text-salon-charcoal focus:border-salon-teal"
                         />
                     </div>
 
@@ -357,7 +443,7 @@ export function StaffPage() {
                         <div>
                             <label
                                 htmlFor="staff-email"
-                                className="block text-sm font-semibold text-slate-800"
+                                className="block text-sm font-semibold text-salon-charcoal"
                             >
                                 Email
                             </label>
@@ -366,13 +452,13 @@ export function StaffPage() {
                                 type="email"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2"
+                                className="mt-1 w-full rounded-xl border border-salon-beige px-3 py-2 text-salon-charcoal focus:border-salon-teal"
                             />
                         </div>
                         <div>
                             <label
                                 htmlFor="staff-phone"
-                                className="block text-sm font-semibold text-slate-800"
+                                className="block text-sm font-semibold text-salon-charcoal"
                             >
                                 Phone
                             </label>
@@ -382,7 +468,7 @@ export function StaffPage() {
                                 inputMode="tel"
                                 value={phone}
                                 onChange={(e) => setPhone(e.target.value)}
-                                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2"
+                                className="mt-1 w-full rounded-xl border border-salon-beige px-3 py-2 text-salon-charcoal focus:border-salon-teal"
                             />
                         </div>
                     </div>
@@ -390,7 +476,7 @@ export function StaffPage() {
                     <div>
                         <label
                             htmlFor="staff-password"
-                            className="block text-sm font-semibold text-slate-800"
+                            className="block text-sm font-semibold text-salon-charcoal"
                         >
                             {profileModal?.mode === "edit"
                                 ? "New Password (leave blank to keep current)"
@@ -403,7 +489,7 @@ export function StaffPage() {
                             minLength={6}
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2"
+                            className="mt-1 w-full rounded-xl border border-salon-beige px-3 py-2 text-salon-charcoal focus:border-salon-teal"
                         />
                     </div>
 
@@ -411,7 +497,7 @@ export function StaffPage() {
                         <div>
                             <label
                                 htmlFor="staff-role"
-                                className="block text-sm font-semibold text-slate-800"
+                                className="block text-sm font-semibold text-salon-charcoal"
                             >
                                 Role
                             </label>
@@ -419,17 +505,23 @@ export function StaffPage() {
                                 id="staff-role"
                                 value={role}
                                 onChange={(e) =>
-                                    setRole(e.target.value as "owner" | "staff")
+                                    setRole(
+                                        e.target.value as "owner" | "staff",
+                                    )
                                 }
-                                className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2"
+                                className="mt-1 w-full rounded-xl border border-salon-beige bg-white px-3 py-2 text-salon-charcoal focus:border-salon-teal"
                             >
-                                <option value="staff">Staff (own schedule only)</option>
-                                <option value="owner">Owner (full access)</option>
+                                <option value="staff">
+                                    Staff (own schedule only)
+                                </option>
+                                <option value="owner">
+                                    Owner (full access)
+                                </option>
                             </select>
                         </div>
 
                         <div>
-                            <span className="block text-sm font-semibold text-slate-800">
+                            <span className="block text-sm font-semibold text-salon-charcoal">
                                 Calendar Color
                             </span>
                             <div className="mt-2 flex flex-wrap gap-2">
@@ -443,7 +535,7 @@ export function StaffPage() {
                                         style={{ backgroundColor: swatch }}
                                         className={`h-8 w-8 rounded-full border-2 ${
                                             colorHex === swatch
-                                                ? "border-slate-900 scale-110"
+                                                ? "scale-110 border-salon-charcoal"
                                                 : "border-white"
                                         }`}
                                     />
@@ -453,29 +545,29 @@ export function StaffPage() {
                     </div>
 
                     {profileModal?.mode === "edit" && (
-                        <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700">
+                        <label className="inline-flex items-center gap-2 text-sm font-medium text-salon-charcoal">
                             <input
                                 type="checkbox"
                                 checked={isActive}
                                 onChange={(e) => setIsActive(e.target.checked)}
-                                className="h-4 w-4 accent-teal-700"
+                                className="h-4 w-4 accent-salon-teal"
                             />
                             <span>Account active</span>
                         </label>
                     )}
 
-                    <div className="flex justify-end gap-2 border-t border-slate-200 pt-3">
+                    <div className="flex justify-end gap-2 border-t border-salon-beige/45 pt-3">
                         <button
                             type="button"
                             onClick={() => setProfileModal(null)}
-                            className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700"
+                            className="rounded-full border border-salon-beige bg-white px-4 py-2 text-sm font-semibold text-salon-charcoal"
                         >
                             {t.actions.cancel}
                         </button>
                         <button
                             type="submit"
                             disabled={saveProfileMutation.isPending}
-                            className="rounded-xl bg-teal-700 px-5 py-2 text-sm font-semibold text-white"
+                            className="rounded-full bg-salon-teal px-5 py-2 text-sm font-semibold text-white hover:bg-salon-teal-dark"
                         >
                             {saveProfileMutation.isPending
                                 ? "Saving..."
@@ -502,7 +594,7 @@ export function StaffPage() {
                     {scheduleError && (
                         <div
                             role="alert"
-                            className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800"
+                            className="rounded-xl border border-salon-error-border bg-salon-error-bg px-3 py-2 text-sm text-salon-error"
                         >
                             {scheduleError}
                         </div>
@@ -512,9 +604,9 @@ export function StaffPage() {
                         {draftSchedules.map((day, idx) => (
                             <div
                                 key={day.dayOfWeek}
-                                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 p-2.5"
+                                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-salon-beige/65 p-2.5"
                             >
-                                <label className="inline-flex min-w-28 items-center gap-2 text-sm font-semibold text-slate-800">
+                                <label className="inline-flex min-w-28 items-center gap-2 text-sm font-semibold text-salon-charcoal">
                                     <input
                                         type="checkbox"
                                         checked={day.isWorking}
@@ -523,12 +615,15 @@ export function StaffPage() {
                                             setDraftSchedules((prev) =>
                                                 prev.map((d, i) =>
                                                     i === idx
-                                                        ? { ...d, isWorking: checked }
+                                                        ? {
+                                                              ...d,
+                                                              isWorking: checked,
+                                                          }
                                                         : d,
                                                 ),
                                             );
                                         }}
-                                        className="h-4 w-4 accent-teal-700"
+                                        className="h-4 w-4 accent-salon-teal"
                                     />
                                     <span>{DAY_LABELS[day.dayOfWeek]}</span>
                                 </label>
@@ -544,12 +639,15 @@ export function StaffPage() {
                                                 setDraftSchedules((prev) =>
                                                     prev.map((d, i) =>
                                                         i === idx
-                                                            ? { ...d, startTime: val }
+                                                            ? {
+                                                                  ...d,
+                                                                  startTime: val,
+                                                              }
                                                             : d,
                                                     ),
                                                 );
                                             }}
-                                            className="rounded-lg border border-slate-300 px-2 py-1"
+                                            className="rounded-lg border border-salon-beige px-2 py-1 text-salon-charcoal"
                                         />
                                         <span>to</span>
                                         <input
@@ -561,16 +659,19 @@ export function StaffPage() {
                                                 setDraftSchedules((prev) =>
                                                     prev.map((d, i) =>
                                                         i === idx
-                                                            ? { ...d, endTime: val }
+                                                            ? {
+                                                                  ...d,
+                                                                  endTime: val,
+                                                              }
                                                             : d,
                                                     ),
                                                 );
                                             }}
-                                            className="rounded-lg border border-slate-300 px-2 py-1"
+                                            className="rounded-lg border border-salon-beige px-2 py-1 text-salon-charcoal"
                                         />
                                     </div>
                                 ) : (
-                                    <span className="text-xs font-medium text-slate-400">
+                                    <span className="text-xs font-medium text-salon-charcoal/50">
                                         Day off
                                     </span>
                                 )}
@@ -578,18 +679,18 @@ export function StaffPage() {
                         ))}
                     </div>
 
-                    <div className="flex justify-end gap-2 border-t border-slate-200 pt-3">
+                    <div className="flex justify-end gap-2 border-t border-salon-beige/45 pt-3">
                         <button
                             type="button"
                             onClick={() => setScheduleTarget(null)}
-                            className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700"
+                            className="rounded-full border border-salon-beige bg-white px-4 py-2 text-sm font-semibold text-salon-charcoal"
                         >
                             {t.actions.cancel}
                         </button>
                         <button
                             type="submit"
                             disabled={saveScheduleMutation.isPending}
-                            className="rounded-xl bg-teal-700 px-5 py-2 text-sm font-semibold text-white"
+                            className="rounded-full bg-salon-teal px-5 py-2 text-sm font-semibold text-white hover:bg-salon-teal-dark"
                         >
                             {saveScheduleMutation.isPending
                                 ? "Saving..."
@@ -620,8 +721,8 @@ export function StaffPage() {
                                     key={svc.id}
                                     className={`flex cursor-pointer items-center gap-2 rounded-xl border p-3 text-sm ${
                                         checked
-                                            ? "border-teal-700 bg-teal-50 font-semibold text-teal-950"
-                                            : "border-slate-200 bg-white text-slate-800"
+                                            ? "border-salon-teal bg-salon-mint/55 font-semibold text-salon-teal"
+                                            : "border-salon-beige/65 bg-white text-salon-charcoal"
                                     }`}
                                 >
                                     <input
@@ -630,29 +731,31 @@ export function StaffPage() {
                                         onChange={() =>
                                             setDraftServiceIds((prev) =>
                                                 prev.includes(svc.id)
-                                                    ? prev.filter((id) => id !== svc.id)
+                                                    ? prev.filter(
+                                                          (id) => id !== svc.id,
+                                                      )
                                                     : [...prev, svc.id],
                                             )
                                         }
-                                        className="h-4 w-4 accent-teal-700"
+                                        className="h-4 w-4 accent-salon-teal"
                                     />
                                     <span>{svc.name}</span>
                                 </label>
                             );
                         })}
                     </div>
-                    <div className="flex justify-end gap-2 border-t border-slate-200 pt-3">
+                    <div className="flex justify-end gap-2 border-t border-salon-beige/45 pt-3">
                         <button
                             type="button"
                             onClick={() => setServicesTarget(null)}
-                            className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700"
+                            className="rounded-full border border-salon-beige bg-white px-4 py-2 text-sm font-semibold text-salon-charcoal"
                         >
                             {t.actions.cancel}
                         </button>
                         <button
                             type="submit"
                             disabled={saveServicesMutation.isPending}
-                            className="rounded-xl bg-teal-700 px-5 py-2 text-sm font-semibold text-white"
+                            className="rounded-full bg-salon-teal px-5 py-2 text-sm font-semibold text-white hover:bg-salon-teal-dark"
                         >
                             {saveServicesMutation.isPending
                                 ? "Saving..."
@@ -660,6 +763,58 @@ export function StaffPage() {
                         </button>
                     </div>
                 </form>
+            </ModalDialog>
+
+            {/* Staff Appointment History Modal */}
+            <ModalDialog
+                open={historyTarget !== null}
+                onClose={() => setHistoryTarget(null)}
+                title={`Appointment History — ${historyTarget?.name ?? ""}`}
+                maxWidthClass="max-w-xl"
+            >
+                {staffHistoryLoading ? (
+                    <p className="py-6 text-center text-sm text-salon-charcoal/65">
+                        Loading appointment history...
+                    </p>
+                ) : (staffHistoryData?.appointments ?? []).length === 0 ? (
+                    <p className="py-6 text-center text-sm text-salon-charcoal/65">
+                        No appointments recorded for this stylist yet.
+                    </p>
+                ) : (
+                    <ul className="space-y-2.5">
+                        {staffHistoryData!.appointments.map((appt) => (
+                            <li
+                                key={appt.id}
+                                className="rounded-xl border border-salon-beige/55 bg-salon-cream/55 p-3 text-sm"
+                            >
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <span className="font-semibold text-salon-charcoal">
+                                        {appt.referenceCode} ·{" "}
+                                        {formatDateTimeLabel(appt.startAt)}
+                                    </span>
+                                    <div className="flex items-center gap-1.5">
+                                        <AppointmentStatusBadge
+                                            status={appt.status}
+                                        />
+                                        <PaymentStatusBadge
+                                            isPaid={appt.payment !== null}
+                                        />
+                                    </div>
+                                </div>
+                                <p className="mt-1 text-xs text-salon-charcoal/80">
+                                    Client:{" "}
+                                    {appt.clientName ?? "Walk-in Client"} ·{" "}
+                                    {appt.services
+                                        .map((s) => s.name)
+                                        .join(", ")}
+                                </p>
+                                <p className="mt-1 text-xs font-semibold text-salon-teal">
+                                    {formatMoney(appt.totalPrice)}
+                                </p>
+                            </li>
+                        ))}
+                    </ul>
+                )}
             </ModalDialog>
         </div>
     );

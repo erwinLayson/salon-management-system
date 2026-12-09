@@ -88,17 +88,17 @@ export function ModalDialog({
             className={`w-full ${maxWidthClass} rounded-2xl shadow-2xl`}
         >
             {open && (
-                <div className="flex max-h-[90dvh] flex-col overflow-hidden rounded-2xl bg-white text-slate-900">
-                    <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
+                <div className="flex max-h-[90dvh] flex-col overflow-hidden rounded-2xl border border-salon-beige/65 bg-white text-salon-charcoal">
+                    <div className="flex items-start justify-between gap-3 border-b border-salon-beige/45 px-5 py-4">
                         <div>
                             <h1
                                 id={titleId}
-                                className="text-lg font-semibold leading-snug text-slate-900"
+                                className="font-serif text-xl font-semibold leading-snug text-salon-charcoal"
                             >
                                 {title}
                             </h1>
                             {subtitle && (
-                                <p className="mt-0.5 text-sm text-slate-600">
+                                <p className="mt-0.5 text-sm text-salon-charcoal/70">
                                     {subtitle}
                                 </p>
                             )}
@@ -107,7 +107,7 @@ export function ModalDialog({
                             type="button"
                             onClick={() => dialogRef.current?.close()}
                             aria-label="Close modal"
-                            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-100"
+                            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-salon-beige/70 bg-white text-salon-charcoal hover:bg-salon-cream"
                         >
                             <X className="h-5 w-5" aria-hidden="true" />
                         </button>

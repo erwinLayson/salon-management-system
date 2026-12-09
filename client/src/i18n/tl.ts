@@ -3,11 +3,13 @@ import type { TranslationKeys } from "./en.ts";
 export const tl: TranslationKeys = {
     appName: "SalonEase",
     nav: {
+        dashboard: "Dashboard",
         calendar: "Kalendaryo",
         clients: "Kliyente",
         services: "Serbisyo",
         staff: "Mga Staff",
-        sales: "Benta Ngayon",
+        sales: "Benta at Bayad",
+        reports: "Mga Ulat",
         myHours: "Oras Ko",
     },
     actions: {
@@ -35,11 +37,13 @@ export const tl: TranslationKeys = {
     },
     status: {
         booked: "Naka-book",
+        in_progress: "Isinasagawa",
         completed: "Tapos na",
         cancelled: "Kanselado",
         no_show: "Hindi Sumipot",
         walkIn: "Walk-in",
         paid: "Bayad na",
+        unpaid: "Hindi pa bayad",
     },
     paymentMethods: {
         cash: "Cash",

@@ -2,6 +2,8 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "./components/AppShell.tsx";
+import { AdminDashboardPage } from "./features/admin/dashboard/AdminDashboardPage.tsx";
+import { ReportsPage } from "./features/admin/reports/ReportsPage.tsx";
 import { AuthProvider } from "./features/auth/AuthContext.tsx";
 import { LoginPage } from "./features/auth/LoginPage.tsx";
 import { useAuth } from "./features/auth/useAuth.ts";
@@ -20,6 +22,7 @@ import { SalesPage } from "./features/sales/SalesPage.tsx";
 import { ServicesPage } from "./features/services/ServicesPage.tsx";
 import { MyHoursPage } from "./features/staff/MyHoursPage.tsx";
 import { StaffPage } from "./features/staff/StaffPage.tsx";
+import { StaffDashboardPage } from "./features/staff/dashboard/StaffDashboardPage.tsx";
 import { I18nProvider } from "./i18n/I18nContext.tsx";
 import {
     hydrateQueryCache,
@@ -39,7 +42,7 @@ function ProtectedWorkspace() {
 
     if (isLoading) {
         return (
-            <div className="flex min-h-dvh items-center justify-center bg-slate-50 text-sm font-medium text-slate-600">
+            <div className="flex min-h-dvh items-center justify-center bg-salon-cream text-sm font-medium text-salon-charcoal/70">
                 Loading SalonEase...
             </div>
         );
@@ -50,6 +53,7 @@ function ProtectedWorkspace() {
     }
 
     const isOwner = user.role === "owner";
+    const defaultHome = isOwner ? "/admin" : "/staff";
 
     return (
         <AppShell
@@ -61,46 +65,202 @@ function ProtectedWorkspace() {
             }
         >
             <Routes>
+                {/* Admin (Owner) Routes */}
                 <Route
-                    path="/"
+                    path="/admin"
                     element={
-                        <CalendarPage
-                            onOpenBooking={(seed) => setBookingSeed(seed)}
-                            onSelectAppointment={(appt) =>
-                                setSelectedAppointment(appt)
-                            }
-                        />
+                        isOwner ? (
+                            <AdminDashboardPage
+                                onSelectAppointment={(appt) =>
+                                    setSelectedAppointment(appt)
+                                }
+                                onOpenReceipt={(receipt) =>
+                                    setActiveReceipt(receipt)
+                                }
+                            />
+                        ) : (
+                            <Navigate to="/staff" replace />
+                        )
                     }
                 />
-                <Route path="/clients" element={<ClientsPage />} />
-                <Route path="/services" element={<ServicesPage />} />
                 <Route
-                    path="/staff"
+                    path="/admin/calendar"
                     element={
-                        isOwner ? <StaffPage /> : <Navigate to="/" replace />
+                        isOwner ? (
+                            <CalendarPage
+                                onOpenBooking={(seed) => setBookingSeed(seed)}
+                                onSelectAppointment={(appt) =>
+                                    setSelectedAppointment(appt)
+                                }
+                            />
+                        ) : (
+                            <Navigate to="/staff/calendar" replace />
+                        )
                     }
                 />
                 <Route
-                    path="/sales"
+                    path="/admin/clients"
+                    element={
+                        isOwner ? (
+                            <ClientsPage />
+                        ) : (
+                            <Navigate to="/staff/clients" replace />
+                        )
+                    }
+                />
+                <Route
+                    path="/admin/services"
+                    element={
+                        isOwner ? (
+                            <ServicesPage />
+                        ) : (
+                            <Navigate to="/staff/services" replace />
+                        )
+                    }
+                />
+                <Route
+                    path="/admin/staff"
+                    element={
+                        isOwner ? <StaffPage /> : <Navigate to="/staff" replace />
+                    }
+                />
+                <Route
+                    path="/admin/sales"
                     element={
                         isOwner ? (
                             <SalesPage
                                 onOpenReceipt={(receipt) =>
                                     setActiveReceipt(receipt)
                                 }
+                                onSelectAppointment={(appt) =>
+                                    setSelectedAppointment(appt)
+                                }
                             />
                         ) : (
-                            <Navigate to="/" replace />
+                            <Navigate to="/staff" replace />
                         )
+                    }
+                />
+                <Route
+                    path="/admin/reports"
+                    element={
+                        isOwner ? (
+                            <ReportsPage />
+                        ) : (
+                            <Navigate to="/staff" replace />
+                        )
+                    }
+                />
+
+                {/* Staff (Stylist) Routes */}
+                <Route
+                    path="/staff"
+                    element={
+                        !isOwner ? (
+                            <StaffDashboardPage
+                                onSelectAppointment={(appt) =>
+                                    setSelectedAppointment(appt)
+                                }
+                            />
+                        ) : (
+                            <Navigate to="/admin" replace />
+                        )
+                    }
+                />
+                <Route
+                    path="/staff/calendar"
+                    element={
+                        !isOwner ? (
+                            <CalendarPage
+                                onOpenBooking={(seed) => setBookingSeed(seed)}
+                                onSelectAppointment={(appt) =>
+                                    setSelectedAppointment(appt)
+                                }
+                            />
+                        ) : (
+                            <Navigate to="/admin/calendar" replace />
+                        )
+                    }
+                />
+                <Route
+                    path="/staff/clients"
+                    element={
+                        !isOwner ? (
+                            <ClientsPage />
+                        ) : (
+                            <Navigate to="/admin/clients" replace />
+                        )
+                    }
+                />
+                <Route
+                    path="/staff/services"
+                    element={
+                        !isOwner ? (
+                            <ServicesPage />
+                        ) : (
+                            <Navigate to="/admin/services" replace />
+                        )
+                    }
+                />
+                <Route
+                    path="/staff/hours"
+                    element={
+                        !isOwner ? (
+                            <MyHoursPage />
+                        ) : (
+                            <Navigate to="/admin" replace />
+                        )
+                    }
+                />
+
+                {/* Legacy route redirects so existing bookmarks continue working */}
+                <Route
+                    path="/calendar"
+                    element={
+                        <Navigate
+                            to={isOwner ? "/admin/calendar" : "/staff/calendar"}
+                            replace
+                        />
+                    }
+                />
+                <Route
+                    path="/clients"
+                    element={
+                        <Navigate
+                            to={isOwner ? "/admin/clients" : "/staff/clients"}
+                            replace
+                        />
+                    }
+                />
+                <Route
+                    path="/services"
+                    element={
+                        <Navigate
+                            to={isOwner ? "/admin/services" : "/staff/services"}
+                            replace
+                        />
+                    }
+                />
+                <Route
+                    path="/sales"
+                    element={
+                        <Navigate
+                            to={isOwner ? "/admin/sales" : "/staff"}
+                            replace
+                        />
                     }
                 />
                 <Route
                     path="/my-hours"
                     element={
-                        !isOwner ? <MyHoursPage /> : <Navigate to="/" replace />
+                        <Navigate
+                            to={!isOwner ? "/staff/hours" : "/admin"}
+                            replace
+                        />
                     }
                 />
-                <Route path="*" element={<Navigate to="/" replace />} />
+
+                <Route path="*" element={<Navigate to={defaultHome} replace />} />
             </Routes>
 
             <BookingModal
@@ -127,25 +287,35 @@ function RootRoute() {
     const { user, isLoading } = useAuth();
     if (isLoading) {
         return (
-            <div className="flex min-h-dvh items-center justify-center bg-slate-50 text-sm font-medium text-slate-600">
+            <div className="flex min-h-dvh items-center justify-center bg-salon-cream text-sm font-medium text-salon-charcoal/70">
                 Loading SalonEase...
             </div>
         );
     }
-    return user ? <ProtectedWorkspace /> : <LandingPage />;
+    if (!user) {
+        return <LandingPage />;
+    }
+    return (
+        <Navigate to={user.role === "owner" ? "/admin" : "/staff"} replace />
+    );
 }
 
 function LoginRoute() {
     const { user, isLoading } = useAuth();
     if (isLoading) {
         return (
-            <div className="flex min-h-dvh items-center justify-center bg-slate-50 text-sm font-medium text-slate-600">
+            <div className="flex min-h-dvh items-center justify-center bg-salon-cream text-sm font-medium text-salon-charcoal/70">
                 Loading SalonEase...
             </div>
         );
     }
     if (user) {
-        return <Navigate to="/" replace />;
+        return (
+            <Navigate
+                to={user.role === "owner" ? "/admin" : "/staff"}
+                replace
+            />
+        );
     }
     return <LoginPage />;
 }

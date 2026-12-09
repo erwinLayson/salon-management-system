@@ -178,7 +178,7 @@ dialog::backdrop {
   position: sticky;
   inset-block-start: 0;
   z-index: 1;
-  background: #f1f5f9;
+  background: var(--color-salon-cream);
 }
 
 @container salontable (width < 560px) {
@@ -197,7 +197,7 @@ dialog::backdrop {
 
   .responsive-table tbody tr {
     margin-block-end: 0.75rem;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--color-salon-beige);
     border-radius: 0.75rem;
     background: #fff;
     padding: 0.75rem;
@@ -213,7 +213,7 @@ dialog::backdrop {
   .responsive-table tbody td[data-label]::before {
     content: attr(data-label) ": ";
     font-weight: 600;
-    color: #475569;
+    color: var(--color-salon-charcoal);
   }
 }
 

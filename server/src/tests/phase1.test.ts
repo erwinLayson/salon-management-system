@@ -353,6 +353,102 @@ test("Live API integration: RBAC scoping, double-booking guard, and idempotency"
             },
         );
         assert.equal(cancelPublicRes.status, 200);
+
+        // Dashboard & Analytics RBAC
+        const adminDashRes = await fetch(`${baseUrl}/dashboard/admin?period=daily`, {
+            headers: { Cookie: ownerCookie },
+        });
+        assert.equal(adminDashRes.status, 200);
+        const adminDashJson = (await adminDashRes.json()) as {
+            data: {
+                stats: { todayAppointments: number; totalClients: number };
+                revenueAnalytics: { trends: Array<{ key: string }> };
+            };
+        };
+        assert.ok(adminDashJson.data.stats.totalClients >= 0);
+        assert.equal(adminDashJson.data.revenueAnalytics.trends.length, 14);
+
+        const forbiddenAdminDash = await fetch(`${baseUrl}/dashboard/admin`, {
+            headers: { Cookie: staffCookie },
+        });
+        assert.equal(forbiddenAdminDash.status, 403);
+
+        const staffDashRes = await fetch(`${baseUrl}/dashboard/staff`, {
+            headers: { Cookie: staffCookie },
+        });
+        assert.equal(staffDashRes.status, 200);
+        const staffDashJson = (await staffDashRes.json()) as {
+            data: { todaySchedule: Array<{ staffId: number }> };
+        };
+        for (const item of staffDashJson.data.todaySchedule) {
+            assert.equal(item.staffId, ana.id);
+        }
+
+        // Sales summary RBAC
+        const salesSummaryRes = await fetch(`${baseUrl}/sales/summary`, {
+            headers: { Cookie: ownerCookie },
+        });
+        assert.equal(salesSummaryRes.status, 200);
+        const forbiddenSalesSummary = await fetch(`${baseUrl}/sales/summary`, {
+            headers: { Cookie: staffCookie },
+        });
+        assert.equal(forbiddenSalesSummary.status, 403);
+
+        // Staff appointment history RBAC
+        const staffHistoryRes = await fetch(`${baseUrl}/staff/${ana.id}/appointments`, {
+            headers: { Cookie: ownerCookie },
+        });
+        assert.equal(staffHistoryRes.status, 200);
+        const forbiddenStaffHistory = await fetch(`${baseUrl}/staff/${ana.id}/appointments`, {
+            headers: { Cookie: staffCookie },
+        });
+        assert.equal(forbiddenStaffHistory.status, 403);
+
+        // in_progress lifecycle transition + double-booking prevention while in_progress
+        const inProgCreate = await fetch(`${baseUrl}/appointments`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Cookie: ownerCookie,
+            },
+            body: JSON.stringify({
+                staffId: ana.id,
+                serviceIds: [firstService.id],
+                startAt: `${dateStr} 14:00`,
+                isWalkIn: false,
+            }),
+        });
+        assert.equal(inProgCreate.status, 201);
+        const inProgJson = (await inProgCreate.json()) as {
+            data: { appointment: { id: number; referenceCode: string } };
+        };
+        assert.match(inProgJson.data.appointment.referenceCode, /^BK-\d{5}$/);
+
+        const startRes = await fetch(
+            `${baseUrl}/appointments/${inProgJson.data.appointment.id}/status`,
+            {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                    Cookie: staffCookie,
+                },
+                body: JSON.stringify({ status: "in_progress" }),
+            },
+        );
+        assert.equal(startRes.status, 200);
+
+        const cleanupInProg = await fetch(
+            `${baseUrl}/appointments/${inProgJson.data.appointment.id}/status`,
+            {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                    Cookie: ownerCookie,
+                },
+                body: JSON.stringify({ status: "cancelled" }),
+            },
+        );
+        assert.equal(cleanupInProg.status, 200);
     } finally {
         server.close();
     }

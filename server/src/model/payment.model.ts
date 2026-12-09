@@ -2,6 +2,10 @@ import type { Pool, PoolConnection, ResultSetHeader, RowDataPacket } from "mysql
 import { pool } from "../config/database.ts";
 import { SALON_DISPLAY_NAME } from "../constant/index.ts";
 import type { PaymentMethod } from "../types/index.ts";
+import {
+    findUnpaidAppointmentsInRange,
+    type AppointmentDTO,
+} from "./appointment.model.ts";
 
 type DbConn = Pool | PoolConnection;
 
@@ -44,6 +48,30 @@ export interface DailySalesSummaryDTO {
     receipts: ReceiptDTO[];
 }
 
+export interface SalesRangeSummaryDTO {
+    startDate: string;
+    endDate: string;
+    totalPaymentsReceived: number;
+    outstandingBalance: number;
+    transactionCount: number;
+    unpaidAppointmentCount: number;
+    byMethod: {
+        cash: number;
+        card: number;
+        e_wallet: number;
+    };
+    appointmentCounts: {
+        booked: number;
+        in_progress: number;
+        completed: number;
+        cancelled: number;
+        no_show: number;
+        walkIn: number;
+    };
+    receipts: ReceiptDTO[];
+    unpaidAppointments: AppointmentDTO[];
+}
+
 interface PaymentJoinRow extends RowDataPacket {
     payment_id: number;
     appointment_id: number;
@@ -73,6 +101,7 @@ interface MethodTotalRow extends RowDataPacket {
 
 interface ApptCountRow extends RowDataPacket {
     booked_count: number;
+    in_progress_count: number;
     completed_count: number;
     cancelled_count: number;
     no_show_count: number;
@@ -142,6 +171,18 @@ const RECEIPT_SELECT = `
     INNER JOIN users u ON u.id = a.staff_id
     LEFT JOIN clients c ON c.id = a.client_id
 `;
+
+export async function findRecentReceipts(
+    limit = 8,
+): Promise<ReceiptDTO[]> {
+    const [rows] = await pool.query<PaymentJoinRow[]>(
+        `${RECEIPT_SELECT}
+         ORDER BY p.paid_at DESC, p.id DESC
+         LIMIT ?`,
+        [limit],
+    );
+    return hydrateReceipts(rows);
+}
 
 export async function findReceiptByPaymentId(
     paymentId: number,
@@ -275,5 +316,84 @@ export async function getDailySalesSummary(
             walkIn: Number(counts?.walk_in_count ?? 0),
         },
         receipts,
+    };
+}
+
+export async function getSalesRangeSummary(
+    startDate: string,
+    endDate: string,
+): Promise<SalesRangeSummaryDTO> {
+    const startDateTime = `${startDate} 00:00:00`;
+    const endDateTime = `${endDate} 23:59:59`;
+
+    const [methodRows] = await pool.query<MethodTotalRow[]>(
+        `SELECT method, COALESCE(SUM(amount), 0) AS total_amount, COUNT(*) AS tx_count
+         FROM payments
+         WHERE paid_at >= ? AND paid_at <= ?
+         GROUP BY method`,
+        [startDateTime, endDateTime],
+    );
+
+    const byMethod = { cash: 0, card: 0, e_wallet: 0 };
+    let totalPaymentsReceived = 0;
+    let transactionCount = 0;
+
+    for (const row of methodRows) {
+        const amt = Number(row.total_amount);
+        byMethod[row.method] = amt;
+        totalPaymentsReceived += amt;
+        transactionCount += Number(row.tx_count);
+    }
+
+    const [apptCountRows] = await pool.query<ApptCountRow[]>(
+        `SELECT
+            COALESCE(SUM(status = 'booked'), 0) AS booked_count,
+            COALESCE(SUM(status = 'in_progress'), 0) AS in_progress_count,
+            COALESCE(SUM(status = 'completed'), 0) AS completed_count,
+            COALESCE(SUM(status = 'cancelled'), 0) AS cancelled_count,
+            COALESCE(SUM(status = 'no_show'), 0) AS no_show_count,
+            COALESCE(SUM(is_walk_in = 1 AND status != 'cancelled'), 0) AS walk_in_count
+         FROM appointments
+         WHERE start_at >= ? AND start_at <= ?`,
+        [startDateTime, endDateTime],
+    );
+
+    const counts = apptCountRows[0];
+
+    const [receiptRows] = await pool.query<PaymentJoinRow[]>(
+        `${RECEIPT_SELECT}
+         WHERE p.paid_at >= ? AND p.paid_at <= ?
+         ORDER BY p.paid_at DESC, p.id DESC`,
+        [startDateTime, endDateTime],
+    );
+
+    const [receipts, unpaidAppointments] = await Promise.all([
+        hydrateReceipts(receiptRows),
+        findUnpaidAppointmentsInRange(startDateTime, endDateTime),
+    ]);
+
+    const outstandingBalance = unpaidAppointments.reduce(
+        (sum, appt) => sum + appt.totalPrice,
+        0,
+    );
+
+    return {
+        startDate,
+        endDate,
+        totalPaymentsReceived,
+        outstandingBalance,
+        transactionCount,
+        unpaidAppointmentCount: unpaidAppointments.length,
+        byMethod,
+        appointmentCounts: {
+            booked: Number(counts?.booked_count ?? 0),
+            in_progress: Number(counts?.in_progress_count ?? 0),
+            completed: Number(counts?.completed_count ?? 0),
+            cancelled: Number(counts?.cancelled_count ?? 0),
+            no_show: Number(counts?.no_show_count ?? 0),
+            walkIn: Number(counts?.walk_in_count ?? 0),
+        },
+        receipts,
+        unpaidAppointments,
     };
 }

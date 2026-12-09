@@ -326,10 +326,11 @@ export async function updateAppointment(
 
     if (
         changingScheduleOrServices &&
-        current.status !== APPOINTMENT_STATUSES.BOOKED
+        current.status !== APPOINTMENT_STATUSES.BOOKED &&
+        current.status !== APPOINTMENT_STATUSES.IN_PROGRESS
     ) {
         throw badRequest(
-            `Only booked appointments can be rescheduled or have services changed.`,
+            "Only booked or in-progress appointments can be updated or rescheduled.",
         );
     }
 
