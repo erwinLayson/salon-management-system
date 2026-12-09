@@ -1,5 +1,6 @@
-import { Eye, EyeOff, Sparkles } from "lucide-react";
+import { CalendarPlus, Eye, EyeOff, Scissors, Sparkles } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import { ApiError } from "../../lib/api.ts";
 import { useAuth } from "./useAuth.ts";
 
@@ -156,6 +157,28 @@ export function LoginPage() {
                                 {acct.label}
                             </button>
                         ))}
+                    </div>
+                </div>
+
+                <div className="mt-5 rounded-xl border border-teal-200 bg-teal-50/60 p-3.5">
+                    <p className="text-xs font-semibold text-teal-950">
+                        Visiting as a salon customer?
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                        <Link
+                            to="/book"
+                            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-teal-700 px-3 py-2 text-xs font-semibold text-white hover:bg-teal-800"
+                        >
+                            <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Book Online</span>
+                        </Link>
+                        <Link
+                            to="/salon"
+                            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-teal-300 bg-white px-3 py-2 text-xs font-semibold text-teal-900 hover:bg-teal-50"
+                        >
+                            <Scissors className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Services Menu</span>
+                        </Link>
                     </div>
                 </div>
             </div>

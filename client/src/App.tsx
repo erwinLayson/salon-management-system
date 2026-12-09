@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "./components/AppShell.tsx";
 import { AuthProvider } from "./features/auth/AuthContext.tsx";
-import { useAuth } from "./features/auth/useAuth.ts";
 import { LoginPage } from "./features/auth/LoginPage.tsx";
+import { useAuth } from "./features/auth/useAuth.ts";
 import { AppointmentDetailModal } from "./features/calendar/AppointmentDetailModal.tsx";
 import {
     BookingModal,
@@ -12,6 +12,8 @@ import {
 } from "./features/calendar/BookingModal.tsx";
 import { CalendarPage } from "./features/calendar/CalendarPage.tsx";
 import { ClientsPage } from "./features/clients/ClientsPage.tsx";
+import { PublicBookingPage } from "./features/public/PublicBookingPage.tsx";
+import { PublicServicesPage } from "./features/public/PublicServicesPage.tsx";
 import { ReceiptModal } from "./features/sales/ReceiptModal.tsx";
 import { SalesPage } from "./features/sales/SalesPage.tsx";
 import { ServicesPage } from "./features/services/ServicesPage.tsx";
@@ -25,7 +27,7 @@ import {
 } from "./lib/queryClient.ts";
 import type { Appointment, Receipt } from "./types/salon.ts";
 
-function AuthenticatedApp() {
+function ProtectedWorkspace() {
     const { user, isLoading } = useAuth();
     const [bookingSeed, setBookingSeed] = useState<BookingSeedOptions | null>(
         null,
@@ -120,6 +122,21 @@ function AuthenticatedApp() {
     );
 }
 
+function LoginRoute() {
+    const { user, isLoading } = useAuth();
+    if (isLoading) {
+        return (
+            <div className="flex min-h-dvh items-center justify-center bg-slate-50 text-sm font-medium text-slate-600">
+                Loading SalonEase...
+            </div>
+        );
+    }
+    if (user) {
+        return <Navigate to="/" replace />;
+    }
+    return <LoginPage />;
+}
+
 export default function App() {
     useEffect(() => {
         hydrateQueryCache();
@@ -131,7 +148,18 @@ export default function App() {
             <I18nProvider>
                 <AuthProvider>
                     <BrowserRouter>
-                        <AuthenticatedApp />
+                        <Routes>
+                            <Route
+                                path="/salon"
+                                element={<PublicServicesPage />}
+                            />
+                            <Route
+                                path="/book"
+                                element={<PublicBookingPage />}
+                            />
+                            <Route path="/login" element={<LoginRoute />} />
+                            <Route path="/*" element={<ProtectedWorkspace />} />
+                        </Routes>
                     </BrowserRouter>
                 </AuthProvider>
             </I18nProvider>

@@ -15,6 +15,10 @@ import { hashPassword, verifyPassword } from "../helper/password.ts";
 import { createAppointmentSchema } from "../validator/appointment.validator.ts";
 import { createClientSchema } from "../validator/client.validator.ts";
 import { recordPaymentSchema } from "../validator/payment.validator.ts";
+import {
+    availabilityQuerySchema,
+    createPublicBookingSchema,
+} from "../validator/public.validator.ts";
 
 test.after(async () => {
     await closeDatabasePool();
@@ -73,6 +77,26 @@ test("Zod request validators accept valid payloads and handle empty strings", ()
         amount: 350,
     });
     assert.equal(payRes.success, true);
+
+    const availRes = availabilityQuerySchema.safeParse({
+        date: "2026-12-10",
+        serviceIds: "1,2",
+    });
+    assert.equal(availRes.success, true);
+    if (availRes.success) {
+        assert.deepEqual(availRes.data.serviceIds, [1, 2]);
+    }
+
+    const publicBookRes = createPublicBookingSchema.safeParse({
+        name: "Walkup Guest",
+        phone: "09171234567",
+        email: "",
+        notes: "",
+        staffId: null,
+        serviceIds: [1],
+        startAt: "2026-12-10 10:00",
+    });
+    assert.equal(publicBookRes.success, true);
 });
 
 async function isMysqlAvailable(): Promise<boolean> {

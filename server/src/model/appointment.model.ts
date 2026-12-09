@@ -263,6 +263,32 @@ export async function findOverlappingBookedAppointment(
     return rows[0] ?? null;
 }
 
+export interface BookedSlotRow extends RowDataPacket {
+    staff_id: number;
+    start_at: string;
+    end_at: string;
+}
+
+export async function findBookedSlotsForDate(
+    dateStr: string,
+    staffIds: number[],
+): Promise<BookedSlotRow[]> {
+    if (staffIds.length === 0) {
+        return [];
+    }
+    const [rows] = await pool.query<BookedSlotRow[]>(
+        `SELECT staff_id, start_at, end_at
+         FROM appointments
+         WHERE staff_id IN (?)
+           AND status = 'booked'
+           AND start_at < ?
+           AND end_at > ?
+         ORDER BY start_at ASC`,
+        [staffIds, `${dateStr} 23:59:59`, `${dateStr} 00:00:00`],
+    );
+    return rows;
+}
+
 export async function insertAppointment(
     conn: PoolConnection,
     input: {
@@ -273,7 +299,7 @@ export async function insertAppointment(
         isWalkIn: boolean;
         notes: string | null;
         clientRequestId: string | null;
-        createdBy: number;
+        createdBy: number | null;
     },
 ): Promise<number> {
     const [result] = await conn.query<ResultSetHeader>(

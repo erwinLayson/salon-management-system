@@ -148,6 +148,18 @@ export async function findClientById(
     return rows[0] ? mapClient(rows[0]) : null;
 }
 
+export async function findClientIdByPhone(
+    phone: string,
+    conn: DbConn = pool,
+): Promise<number | null> {
+    const [rows] = await conn.query<RowDataPacket[]>(
+        `SELECT id FROM clients WHERE phone = ? LIMIT 1`,
+        [phone],
+    );
+    const id = rows[0]?.["id"];
+    return typeof id === "number" ? id : null;
+}
+
 export async function insertClient(
     input: {
         name: string;
