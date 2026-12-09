@@ -243,10 +243,10 @@ export function PublicBookingPage() {
                 {/* Page Header + Step Progress */}
                 <div className="space-y-4">
                     <div>
-                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#076B61]">
+                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-salon-teal">
                             Online Reservation
                         </p>
-                        <h1 className="mt-1 font-serif text-3xl font-semibold text-[#202A29] sm:text-4xl">
+                        <h1 className="mt-1 font-serif text-3xl font-semibold text-salon-charcoal sm:text-4xl">
                             Book Your Appointment
                         </h1>
                     </div>

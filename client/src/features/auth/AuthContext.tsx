@@ -1,7 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { apiRequest } from "../../lib/api.ts";
-import { queryClient } from "../../lib/queryClient.ts";
+import {
+    clearPersistedQueryCache,
+    queryClient,
+} from "../../lib/queryClient.ts";
 import type { AuthUser, StaffSchedule } from "../../types/salon.ts";
 import { AuthContext } from "./useAuth.ts";
 
@@ -21,6 +24,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             }
         },
         retry: false,
+        refetchOnWindowFocus: false,
         staleTime: 5 * 60_000,
     });
 
@@ -29,6 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             method: "POST",
             body: JSON.stringify({ identifier, password }),
         });
+        await queryClient.cancelQueries({ queryKey: ["auth", "me"] });
         queryClient.setQueryData(["auth", "me"], res);
     };
 
@@ -36,8 +41,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         try {
             await apiRequest("/auth/logout", { method: "POST" });
         } finally {
-            queryClient.clear();
+            await queryClient.cancelQueries({ queryKey: ["auth", "me"] });
             queryClient.setQueryData(["auth", "me"], null);
+            queryClient.removeQueries({
+                predicate: (query) => query.queryKey[0] !== "auth",
+            });
+            clearPersistedQueryCache();
         }
     };
 

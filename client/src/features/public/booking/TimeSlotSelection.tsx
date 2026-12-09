@@ -78,13 +78,13 @@ export function TimeSlotSelection({
         <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                    <Clock className="h-4 w-4 text-[#076B61]" aria-hidden="true" />
-                    <span className="text-sm font-semibold text-[#202A29]">
+                    <Clock className="h-4 w-4 text-salon-teal" aria-hidden="true" />
+                    <span className="text-sm font-semibold text-salon-charcoal">
                         Choose an Available Time
                     </span>
                 </div>
                 {isLoading && (
-                    <span className="inline-flex items-center gap-1.5 text-xs text-[#076B61]">
+                    <span className="inline-flex items-center gap-1.5 text-xs text-salon-teal">
                         <Loader2
                             className="h-3.5 w-3.5 animate-spin"
                             aria-hidden="true"
@@ -99,20 +99,20 @@ export function TimeSlotSelection({
                     {Array.from({ length: 8 }, (_, idx) => (
                         <div
                             key={idx}
-                            className="h-11 animate-pulse rounded-xl bg-[#F8F5EF]"
+                            className="h-11 animate-pulse rounded-xl bg-salon-cream"
                         />
                     ))}
                 </div>
             )}
 
             {!isLoading && isError && (
-                <p className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
+                <p className="rounded-xl border border-salon-error-border bg-salon-error-bg px-4 py-3 text-sm text-salon-error">
                     Unable to check time availability right now. Please try again.
                 </p>
             )}
 
             {!isLoading && !isError && (availability?.slots ?? []).length === 0 && (
-                <div className="rounded-xl bg-[#F8F5EF] px-4 py-4 text-sm text-[#202A29]/80">
+                <div className="rounded-xl bg-salon-cream px-4 py-4 text-sm text-salon-charcoal/80">
                     No open time slots match this date and stylist. Try picking
                     another day or choosing &ldquo;Any Available Stylist&rdquo;.
                 </div>
@@ -141,10 +141,10 @@ export function TimeSlotSelection({
                                     onClick={() => onSelectTime(timeStr)}
                                     className={`min-h-11 rounded-xl border px-2.5 py-2 text-sm font-semibold transition-all ${
                                         isSelected
-                                            ? "border-[#076B61] bg-[#076B61] text-white shadow-xs"
+                                            ? "border-salon-teal bg-salon-teal text-white shadow-xs"
                                             : isAvailable
-                                              ? "border-[#D9BFA8]/70 bg-white text-[#202A29] hover:border-[#076B61] hover:bg-[#D8EDE6]/45"
-                                              : "cursor-not-allowed border-[#D9BFA8]/30 bg-[#F8F5EF] text-[#202A29]/35 line-through"
+                                              ? "border-salon-beige/70 bg-white text-salon-charcoal hover:border-salon-teal hover:bg-salon-mint/45"
+                                              : "cursor-not-allowed border-salon-beige/30 bg-salon-cream text-salon-charcoal/35 line-through"
                                     }`}
                                 >
                                     {label}
@@ -153,7 +153,7 @@ export function TimeSlotSelection({
                         })}
                     </div>
 
-                    <p className="text-[11px] text-[#202A29]/60">
+                    <p className="text-[11px] text-salon-charcoal/60">
                         Crossed-out times are already booked, past, or outside
                         working hours.
                     </p>

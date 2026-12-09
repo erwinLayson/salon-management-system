@@ -60,19 +60,19 @@ export function StylistSelectionStep({
     return (
         <section
             aria-labelledby="step-schedule-heading"
-            className="salon-fade-up space-y-6 rounded-2xl border border-[#D9BFA8]/65 bg-white p-5 shadow-xs sm:p-6"
+            className="salon-fade-up space-y-6 rounded-2xl border border-salon-beige/65 bg-white p-5 shadow-xs sm:p-6"
         >
-            <div className="space-y-1.5 border-b border-[#D9BFA8]/40 pb-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#076B61]">
+            <div className="space-y-1.5 border-b border-salon-beige/40 pb-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-salon-teal">
                     Step 2 of 4
                 </p>
                 <h2
                     id="step-schedule-heading"
-                    className="font-serif text-2xl font-semibold text-[#202A29]"
+                    className="font-serif text-2xl font-semibold text-salon-charcoal"
                 >
                     Pick Stylist, Date &amp; Time
                 </h2>
-                <p className="text-sm text-[#202A29]/75">
+                <p className="text-sm text-salon-charcoal/75">
                     Select a preferred specialist or let us assign the first
                     available stylist.
                 </p>
@@ -81,7 +81,7 @@ export function StylistSelectionStep({
             {stepError && (
                 <div
                     role="alert"
-                    className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900"
+                    className="flex items-center gap-2 rounded-xl border border-salon-error-border bg-salon-error-bg px-4 py-3 text-sm text-salon-error"
                 >
                     <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{stepError}</span>
@@ -91,14 +91,14 @@ export function StylistSelectionStep({
             {/* Stylist Cards */}
             <div className="space-y-3">
                 <div className="flex items-center gap-2">
-                    <Users className="h-4 w-4 text-[#076B61]" aria-hidden="true" />
-                    <span className="text-sm font-semibold text-[#202A29]">
+                    <Users className="h-4 w-4 text-salon-teal" aria-hidden="true" />
+                    <span className="text-sm font-semibold text-salon-charcoal">
                         Choose Your Stylist
                     </span>
                 </div>
 
                 {eligibleStylists.length === 0 ? (
-                    <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                    <p className="rounded-xl border border-salon-beige bg-salon-cream px-4 py-3 text-sm text-salon-charcoal">
                         No stylist currently covers this exact combination of
                         services together. Try selecting fewer services or booking
                         separately.
@@ -114,25 +114,25 @@ export function StylistSelectionStep({
                             }}
                             className={`flex items-center justify-between gap-3 rounded-xl border p-3.5 text-left transition-all ${
                                 selectedStaffId === null
-                                    ? "border-[#076B61] bg-[#D8EDE6]/45 ring-1 ring-[#076B61]"
-                                    : "border-[#D9BFA8]/65 bg-white hover:border-[#076B61]/55 hover:bg-[#F8F5EF]/70"
+                                    ? "border-salon-teal bg-salon-mint/45 ring-1 ring-salon-teal"
+                                    : "border-salon-beige/65 bg-white hover:border-salon-teal/55 hover:bg-salon-cream/70"
                             }`}
                         >
                             <div className="flex items-center gap-3">
-                                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#076B61]/10 text-[#076B61]">
+                                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-salon-teal/10 text-salon-teal">
                                     <Users className="h-4 w-4" aria-hidden="true" />
                                 </span>
                                 <div>
-                                    <p className="text-sm font-semibold text-[#202A29]">
+                                    <p className="text-sm font-semibold text-salon-charcoal">
                                         Any Available Stylist
                                     </p>
-                                    <p className="text-xs text-[#202A29]/65">
+                                    <p className="text-xs text-salon-charcoal/65">
                                         Earliest matching openings
                                     </p>
                                 </div>
                             </div>
                             {selectedStaffId === null && (
-                                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#076B61] text-white">
+                                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-salon-teal text-white">
                                     <Check className="h-3 w-3" aria-hidden="true" />
                                 </span>
                             )}
@@ -151,8 +151,8 @@ export function StylistSelectionStep({
                                     }}
                                     className={`flex items-center justify-between gap-3 rounded-xl border p-3.5 text-left transition-all ${
                                         active
-                                            ? "border-[#076B61] bg-[#D8EDE6]/45 ring-1 ring-[#076B61]"
-                                            : "border-[#D9BFA8]/65 bg-white hover:border-[#076B61]/55 hover:bg-[#F8F5EF]/70"
+                                            ? "border-salon-teal bg-salon-mint/45 ring-1 ring-salon-teal"
+                                            : "border-salon-beige/65 bg-white hover:border-salon-teal/55 hover:bg-salon-cream/70"
                                     }`}
                                 >
                                     <div className="flex min-w-0 items-center gap-3">
@@ -166,10 +166,10 @@ export function StylistSelectionStep({
                                             {stylist.name.charAt(0).toUpperCase()}
                                         </span>
                                         <div className="min-w-0">
-                                            <p className="truncate text-sm font-semibold text-[#202A29]">
+                                            <p className="truncate text-sm font-semibold text-salon-charcoal">
                                                 {stylist.name}
                                             </p>
-                                            <p className="truncate text-xs text-[#202A29]/65">
+                                            <p className="truncate text-xs text-salon-charcoal/65">
                                                 {summarizeWorkingDays(
                                                     stylist.schedules,
                                                 )}
@@ -177,7 +177,7 @@ export function StylistSelectionStep({
                                         </div>
                                     </div>
                                     {active && (
-                                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#076B61] text-white">
+                                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-salon-teal text-white">
                                             <Check
                                                 className="h-3 w-3"
                                                 aria-hidden="true"
@@ -192,7 +192,7 @@ export function StylistSelectionStep({
             </div>
 
             {/* Date Picker Strip */}
-            <div className="border-t border-[#D9BFA8]/40 pt-5">
+            <div className="border-t border-salon-beige/40 pt-5">
                 <DateSelection
                     selectedDate={selectedDate}
                     eligibleStylists={eligibleStylists}
@@ -205,7 +205,7 @@ export function StylistSelectionStep({
             </div>
 
             {/* Time Grid */}
-            <div className="border-t border-[#D9BFA8]/40 pt-5">
+            <div className="border-t border-salon-beige/40 pt-5">
                 <TimeSlotSelection
                     selectedDate={selectedDate}
                     selectedTime={selectedTime}
@@ -221,11 +221,11 @@ export function StylistSelectionStep({
                 />
             </div>
 
-            <div className="flex flex-col-reverse gap-3 border-t border-[#D9BFA8]/40 pt-4 sm:flex-row sm:justify-between">
+            <div className="flex flex-col-reverse gap-3 border-t border-salon-beige/40 pt-4 sm:flex-row sm:justify-between">
                 <button
                     type="button"
                     onClick={onBack}
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#D9BFA8] bg-white px-6 py-3 text-sm font-semibold text-[#202A29] transition-colors hover:bg-[#F8F5EF]"
+                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-salon-beige bg-white px-6 py-3 text-sm font-semibold text-salon-charcoal transition-colors hover:bg-salon-cream"
                 >
                     <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                     <span>Back to Services</span>
@@ -233,7 +233,7 @@ export function StylistSelectionStep({
                 <button
                     type="button"
                     onClick={handleContinue}
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#076B61] px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#05524A]"
+                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-salon-teal px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-salon-teal-dark"
                 >
                     <span>Continue to Details</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />

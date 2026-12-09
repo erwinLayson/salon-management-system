@@ -15,7 +15,7 @@ export function PublicLayout({
     children,
 }: PublicLayoutProps) {
     return (
-        <div className="flex min-h-dvh flex-col bg-[#F8F5EF] text-[#202A29]">
+        <div className="flex min-h-dvh flex-col bg-salon-cream text-salon-charcoal">
             <a href="#main-content" className="visually-hidden">
                 Skip to main content
             </a>

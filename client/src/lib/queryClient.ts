@@ -49,6 +49,14 @@ export function hydrateQueryCache(): void {
     }
 }
 
+export function clearPersistedQueryCache(): void {
+    try {
+        localStorage.removeItem(CACHE_STORAGE_KEY);
+    } catch {
+        // Ignore storage restrictions
+    }
+}
+
 let persistTimer: number | null = null;
 
 export function startQueryCachePersistence(): () => void {

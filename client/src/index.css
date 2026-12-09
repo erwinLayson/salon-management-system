@@ -9,6 +9,9 @@
   --color-salon-cream: #f8f5ef;
   --color-salon-beige: #d9bfa8;
   --color-salon-charcoal: #202a29;
+  --color-salon-error: #b91c1c;
+  --color-salon-error-bg: #fef2f2;
+  --color-salon-error-border: #fecaca;
 }
 
 :root {
@@ -35,8 +38,8 @@ html {
 
 body {
   margin: 0;
-  background-color: #f8f5ef;
-  color: #202a29;
+  background-color: var(--color-salon-cream);
+  color: var(--color-salon-charcoal);
   font-family: var(--font-sans);
   line-height: 1.5;
   overflow-wrap: break-word;
@@ -106,7 +109,7 @@ textarea {
 
 /* Focus indicators */
 :where(a:any-link, button, input, select, textarea, [tabindex="0"]):focus-visible {
-  outline: 3px solid #076b61;
+  outline: 3px solid var(--color-salon-teal);
   outline-offset: 2px;
 }
 
@@ -130,13 +133,13 @@ dialog::backdrop {
 
 /* Post-interaction form validation feedback */
 :is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) {
-  border-color: #dc2626;
-  background-color: #fef2f2;
+  border-color: var(--color-salon-error);
+  background-color: var(--color-salon-error-bg);
 }
 
 .error-msg {
   display: none;
-  color: #b91c1c;
+  color: var(--color-salon-error);
   font-size: 0.875rem;
   margin-top: 0.25rem;
 }

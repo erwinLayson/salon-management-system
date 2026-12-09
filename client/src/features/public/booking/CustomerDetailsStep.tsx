@@ -91,19 +91,19 @@ export function CustomerDetailsStep({
     return (
         <section
             aria-labelledby="step-contact-heading"
-            className="salon-fade-up rounded-2xl border border-[#D9BFA8]/65 bg-white p-5 shadow-xs sm:p-6"
+            className="salon-fade-up rounded-2xl border border-salon-beige/65 bg-white p-5 shadow-xs sm:p-6"
         >
-            <div className="space-y-1.5 border-b border-[#D9BFA8]/40 pb-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#076B61]">
+            <div className="space-y-1.5 border-b border-salon-beige/40 pb-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-salon-teal">
                     Step 3 of 4
                 </p>
                 <h2
                     id="step-contact-heading"
-                    className="font-serif text-2xl font-semibold text-[#202A29]"
+                    className="font-serif text-2xl font-semibold text-salon-charcoal"
                 >
                     Your Contact Details
                 </h2>
-                <p className="text-sm text-[#202A29]/75">
+                <p className="text-sm text-salon-charcoal/75">
                     Share how our salon can reach you about your reservation.
                 </p>
             </div>
@@ -113,10 +113,10 @@ export function CustomerDetailsStep({
                     <div>
                         <label
                             htmlFor="booking-cust-name"
-                            className="block text-sm font-semibold text-[#202A29]"
+                            className="block text-sm font-semibold text-salon-charcoal"
                         >
                             Full Name{" "}
-                            <span className="text-[#076B61]" aria-hidden="true">
+                            <span className="text-salon-teal" aria-hidden="true">
                                 *
                             </span>
                         </label>
@@ -138,16 +138,16 @@ export function CustomerDetailsStep({
                                 setTouched((prev) => ({ ...prev, name: true }))
                             }
                             onChange={(e) => onChangeName(e.target.value)}
-                            className={`mt-1.5 w-full rounded-xl border bg-white px-3.5 py-2.5 text-[#202A29] ${
+                            className={`mt-1.5 w-full rounded-xl border bg-white px-3.5 py-2.5 text-salon-charcoal ${
                                 visibleErrors.name
-                                    ? "border-rose-500 bg-rose-50/40"
-                                    : "border-[#D9BFA8] focus:border-[#076B61]"
+                                    ? "border-salon-error bg-salon-error-bg"
+                                    : "border-salon-beige focus:border-salon-teal"
                             }`}
                         />
                         {visibleErrors.name && (
                             <p
                                 id="booking-cust-name-error"
-                                className="mt-1 text-xs font-medium text-rose-700"
+                                className="mt-1 text-xs font-medium text-salon-error"
                             >
                                 {visibleErrors.name}
                             </p>
@@ -157,10 +157,10 @@ export function CustomerDetailsStep({
                     <div>
                         <label
                             htmlFor="booking-cust-phone"
-                            className="block text-sm font-semibold text-[#202A29]"
+                            className="block text-sm font-semibold text-salon-charcoal"
                         >
                             Phone Number{" "}
-                            <span className="text-[#076B61]" aria-hidden="true">
+                            <span className="text-salon-teal" aria-hidden="true">
                                 *
                             </span>
                         </label>
@@ -183,16 +183,16 @@ export function CustomerDetailsStep({
                                 setTouched((prev) => ({ ...prev, phone: true }))
                             }
                             onChange={(e) => onChangePhone(e.target.value)}
-                            className={`mt-1.5 w-full rounded-xl border bg-white px-3.5 py-2.5 text-[#202A29] ${
+                            className={`mt-1.5 w-full rounded-xl border bg-white px-3.5 py-2.5 text-salon-charcoal ${
                                 visibleErrors.phone
-                                    ? "border-rose-500 bg-rose-50/40"
-                                    : "border-[#D9BFA8] focus:border-[#076B61]"
+                                    ? "border-salon-error bg-salon-error-bg"
+                                    : "border-salon-beige focus:border-salon-teal"
                             }`}
                         />
                         {visibleErrors.phone && (
                             <p
                                 id="booking-cust-phone-error"
-                                className="mt-1 text-xs font-medium text-rose-700"
+                                className="mt-1 text-xs font-medium text-salon-error"
                             >
                                 {visibleErrors.phone}
                             </p>
@@ -203,10 +203,10 @@ export function CustomerDetailsStep({
                 <div>
                     <label
                         htmlFor="booking-cust-email"
-                        className="block text-sm font-semibold text-[#202A29]"
+                        className="block text-sm font-semibold text-salon-charcoal"
                     >
                         Email Address{" "}
-                        <span className="text-xs font-normal text-[#202A29]/55">
+                        <span className="text-xs font-normal text-salon-charcoal/55">
                             (optional)
                         </span>
                     </label>
@@ -227,16 +227,16 @@ export function CustomerDetailsStep({
                             setTouched((prev) => ({ ...prev, email: true }))
                         }
                         onChange={(e) => onChangeEmail(e.target.value)}
-                        className={`mt-1.5 w-full rounded-xl border bg-white px-3.5 py-2.5 text-[#202A29] ${
+                        className={`mt-1.5 w-full rounded-xl border bg-white px-3.5 py-2.5 text-salon-charcoal ${
                             visibleErrors.email
-                                ? "border-rose-500 bg-rose-50/40"
-                                : "border-[#D9BFA8] focus:border-[#076B61]"
+                                ? "border-salon-error bg-salon-error-bg"
+                                : "border-salon-beige focus:border-salon-teal"
                         }`}
                     />
                     {visibleErrors.email && (
                         <p
                             id="booking-cust-email-error"
-                            className="mt-1 text-xs font-medium text-rose-700"
+                            className="mt-1 text-xs font-medium text-salon-error"
                         >
                             {visibleErrors.email}
                         </p>
@@ -246,10 +246,10 @@ export function CustomerDetailsStep({
                 <div>
                     <label
                         htmlFor="booking-cust-notes"
-                        className="block text-sm font-semibold text-[#202A29]"
+                        className="block text-sm font-semibold text-salon-charcoal"
                     >
                         Notes or Allergies{" "}
-                        <span className="text-xs font-normal text-[#202A29]/55">
+                        <span className="text-xs font-normal text-salon-charcoal/55">
                             (optional)
                         </span>
                     </label>
@@ -260,22 +260,22 @@ export function CustomerDetailsStep({
                         placeholder="Share styling requests, hair/skin sensitivities, or preferred products..."
                         value={notes}
                         onChange={(e) => onChangeNotes(e.target.value)}
-                        className="mt-1.5 w-full rounded-xl border border-[#D9BFA8] bg-white px-3.5 py-2.5 text-[#202A29] focus:border-[#076B61]"
+                        className="mt-1.5 w-full rounded-xl border border-salon-beige bg-white px-3.5 py-2.5 text-salon-charcoal focus:border-salon-teal"
                     />
                 </div>
 
-                <div className="flex flex-col-reverse gap-3 border-t border-[#D9BFA8]/40 pt-4 sm:flex-row sm:justify-between">
+                <div className="flex flex-col-reverse gap-3 border-t border-salon-beige/40 pt-4 sm:flex-row sm:justify-between">
                     <button
                         type="button"
                         onClick={onBack}
-                        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#D9BFA8] bg-white px-6 py-3 text-sm font-semibold text-[#202A29] transition-colors hover:bg-[#F8F5EF]"
+                        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-salon-beige bg-white px-6 py-3 text-sm font-semibold text-salon-charcoal transition-colors hover:bg-salon-cream"
                     >
                         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                         <span>Back to Date &amp; Time</span>
                     </button>
                     <button
                         type="submit"
-                        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#076B61] px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#05524A]"
+                        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-salon-teal px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-salon-teal-dark"
                     >
                         <span>Review Booking</span>
                         <ArrowRight className="h-4 w-4" aria-hidden="true" />

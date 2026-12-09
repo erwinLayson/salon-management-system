@@ -65,25 +65,25 @@ export function PublicServicesPage() {
         <PublicLayout salonName={data?.salonName} stylists={stylists}>
             <div className="space-y-10">
                 {/* Hero Banner */}
-                <section className="rounded-2xl bg-[#076B61] px-6 py-9 text-white shadow-sm sm:px-10">
+                <section className="rounded-2xl bg-salon-teal px-6 py-9 text-white shadow-sm sm:px-10">
                     <div className="max-w-2xl space-y-3">
-                        <p className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#D8EDE6]">
+                        <p className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-salon-mint">
                             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Salon Treatment Menu</span>
                         </p>
                         <h1 className="font-serif text-3xl font-semibold leading-tight sm:text-4xl">
                             Discover Our Services &amp; Pricing
                         </h1>
-                        <p className="text-sm text-[#D8EDE6] sm:text-base">
+                        <p className="text-sm text-salon-mint sm:text-base">
                             Browse our full salon menu, pick a stylist and open time
                             slot, and book your visit effortlessly.
                         </p>
                         <div className="pt-2">
                             <Link
                                 to="/book"
-                                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#F8F5EF] px-6 py-3 text-sm font-semibold text-[#202A29] hover:bg-white"
+                                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-salon-cream px-6 py-3 text-sm font-semibold text-salon-charcoal hover:bg-white"
                             >
-                                <CalendarPlus className="h-4 w-4 text-[#076B61]" aria-hidden="true" />
+                                <CalendarPlus className="h-4 w-4 text-salon-teal" aria-hidden="true" />
                                 <span>Book an Appointment</span>
                             </Link>
                         </div>
@@ -92,15 +92,15 @@ export function PublicServicesPage() {
 
                 {/* Services Menu */}
                 <section aria-labelledby="public-services-heading" className="space-y-6">
-                    <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#D9BFA8]/50 pb-4">
+                    <div className="flex flex-wrap items-end justify-between gap-4 border-b border-salon-beige/50 pb-4">
                         <div>
                             <h2
                                 id="public-services-heading"
-                                className="font-serif text-2xl font-semibold text-[#202A29]"
+                                className="font-serif text-2xl font-semibold text-salon-charcoal"
                             >
                                 Full Service List
                             </h2>
-                            <p className="text-sm text-[#202A29]/75">
+                            <p className="text-sm text-salon-charcoal/75">
                                 Tap any treatment to pre-select it for booking
                             </p>
                         </div>
@@ -112,8 +112,8 @@ export function PublicServicesPage() {
                                 onClick={() => setActiveCategoryId("all")}
                                 className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
                                     activeCategoryId === "all"
-                                        ? "bg-[#076B61] text-white"
-                                        : "bg-white text-[#202A29] hover:bg-[#D8EDE6]"
+                                        ? "bg-salon-teal text-white"
+                                        : "bg-white text-salon-charcoal hover:bg-salon-mint"
                                 }`}
                             >
                                 All
@@ -126,8 +126,8 @@ export function PublicServicesPage() {
                                     onClick={() => setActiveCategoryId(cat.id)}
                                     className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
                                         activeCategoryId === cat.id
-                                            ? "bg-[#076B61] text-white"
-                                            : "bg-white text-[#202A29] hover:bg-[#D8EDE6]"
+                                            ? "bg-salon-teal text-white"
+                                            : "bg-white text-salon-charcoal hover:bg-salon-mint"
                                     }`}
                                 >
                                     {cat.name}
@@ -137,13 +137,13 @@ export function PublicServicesPage() {
                     </div>
 
                     {isLoading && (
-                        <p className="rounded-xl bg-white p-6 text-sm text-[#202A29]/60">
+                        <p className="rounded-xl bg-white p-6 text-sm text-salon-charcoal/60">
                             Loading services menu...
                         </p>
                     )}
 
                     {isError && (
-                        <p className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800">
+                        <p className="rounded-xl border border-salon-error-border bg-salon-error-bg p-6 text-sm text-salon-error">
                             Unable to load services right now. Please try again in a
                             moment.
                         </p>
@@ -159,7 +159,7 @@ export function PublicServicesPage() {
                                 return (
                                     <article
                                         key={svc.id}
-                                        className="group flex flex-col justify-between border-b border-[#D9BFA8]/50 pb-5"
+                                        className="group flex flex-col justify-between border-b border-salon-beige/50 pb-5"
                                     >
                                         <div>
                                             <div className="overflow-hidden rounded-lg bg-white">
@@ -173,29 +173,29 @@ export function PublicServicesPage() {
                                                 />
                                             </div>
                                             <div className="mt-3 flex items-baseline justify-between gap-2">
-                                                <span className="text-xs font-semibold uppercase tracking-wider text-[#076B61]">
+                                                <span className="text-xs font-semibold uppercase tracking-wider text-salon-teal">
                                                     {svc.categoryName}
                                                 </span>
-                                                <span className="font-serif text-lg font-semibold text-[#202A29]">
+                                                <span className="font-serif text-lg font-semibold text-salon-charcoal">
                                                     {formatMoney(svc.price)}
                                                 </span>
                                             </div>
-                                            <h3 className="mt-1 font-serif text-xl font-semibold text-[#202A29]">
+                                            <h3 className="mt-1 font-serif text-xl font-semibold text-salon-charcoal">
                                                 {svc.name}
                                             </h3>
                                         </div>
 
                                         <div className="mt-3 flex items-center justify-between pt-2">
-                                            <span className="inline-flex items-center gap-1 text-xs text-[#202A29]/70">
+                                            <span className="inline-flex items-center gap-1 text-xs text-salon-charcoal/70">
                                                 <Clock
-                                                    className="h-3.5 w-3.5 text-[#076B61]"
+                                                    className="h-3.5 w-3.5 text-salon-teal"
                                                     aria-hidden="true"
                                                 />
                                                 {formatDuration(svc.durationMinutes)}
                                             </span>
                                             <Link
                                                 to={`/book?serviceId=${svc.id}`}
-                                                className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-[#076B61] hover:text-[#05524A]"
+                                                className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-salon-teal hover:text-salon-teal-dark"
                                             >
                                                 <span>Book Now</span>
                                                 <ArrowRight
@@ -216,7 +216,7 @@ export function PublicServicesPage() {
                     <section aria-labelledby="public-stylists-heading" className="space-y-4">
                         <h2
                             id="public-stylists-heading"
-                            className="font-serif text-2xl font-semibold text-[#202A29]"
+                            className="font-serif text-2xl font-semibold text-salon-charcoal"
                         >
                             Our Stylists &amp; Hours
                         </h2>
@@ -224,7 +224,7 @@ export function PublicServicesPage() {
                             {stylists.map((stylist) => (
                                 <div
                                     key={stylist.id}
-                                    className="rounded-xl border border-[#D9BFA8]/50 bg-white p-5"
+                                    className="rounded-xl border border-salon-beige/50 bg-white p-5"
                                 >
                                     <div className="flex items-center justify-between gap-2">
                                         <div className="flex items-center gap-2.5">
@@ -235,20 +235,20 @@ export function PublicServicesPage() {
                                                 }}
                                                 aria-hidden="true"
                                             />
-                                            <h3 className="font-serif text-lg font-semibold text-[#202A29]">
+                                            <h3 className="font-serif text-lg font-semibold text-salon-charcoal">
                                                 {stylist.name}
                                             </h3>
                                         </div>
                                         <Link
                                             to={`/book?staffId=${stylist.id}`}
-                                            className="rounded-full border border-[#076B61]/30 px-3.5 py-1.5 text-xs font-semibold text-[#076B61] hover:bg-[#D8EDE6]"
+                                            className="rounded-full border border-salon-teal/30 px-3.5 py-1.5 text-xs font-semibold text-salon-teal hover:bg-salon-mint"
                                         >
                                             Book with {stylist.name}
                                         </Link>
                                     </div>
 
-                                    <p className="mt-2.5 text-xs text-[#202A29]/75">
-                                        <span className="font-semibold text-[#202A29]">
+                                    <p className="mt-2.5 text-xs text-salon-charcoal/75">
+                                        <span className="font-semibold text-salon-charcoal">
                                             Services:{" "}
                                         </span>
                                         {stylist.serviceIds
@@ -257,8 +257,8 @@ export function PublicServicesPage() {
                                             .join(", ")}
                                     </p>
 
-                                    <p className="mt-1.5 text-xs text-[#202A29]/75">
-                                        <span className="font-semibold text-[#202A29]">
+                                    <p className="mt-1.5 text-xs text-salon-charcoal/75">
+                                        <span className="font-semibold text-salon-charcoal">
                                             Schedule:{" "}
                                         </span>
                                         {stylist.schedules

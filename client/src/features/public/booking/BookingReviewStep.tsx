@@ -52,19 +52,19 @@ export function BookingReviewStep({
     return (
         <section
             aria-labelledby="step-review-heading"
-            className="salon-fade-up space-y-6 rounded-2xl border border-[#D9BFA8]/65 bg-white p-5 shadow-xs sm:p-6"
+            className="salon-fade-up space-y-6 rounded-2xl border border-salon-beige/65 bg-white p-5 shadow-xs sm:p-6"
         >
-            <div className="space-y-1.5 border-b border-[#D9BFA8]/40 pb-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#076B61]">
+            <div className="space-y-1.5 border-b border-salon-beige/40 pb-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-salon-teal">
                     Step 4 of 4
                 </p>
                 <h2
                     id="step-review-heading"
-                    className="font-serif text-2xl font-semibold text-[#202A29]"
+                    className="font-serif text-2xl font-semibold text-salon-charcoal"
                 >
                     Review and Confirm
                 </h2>
-                <p className="text-sm text-[#202A29]/75">
+                <p className="text-sm text-salon-charcoal/75">
                     Please verify your treatments, schedule, and contact details
                     before confirming.
                 </p>
@@ -73,7 +73,7 @@ export function BookingReviewStep({
             {errorMsg && (
                 <div
                     role="alert"
-                    className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900"
+                    className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-salon-error-border bg-salon-error-bg px-4 py-3 text-sm text-salon-error"
                 >
                     <div className="flex items-start gap-2">
                         <AlertTriangle
@@ -86,7 +86,7 @@ export function BookingReviewStep({
                         <button
                             type="button"
                             onClick={onChangeTimeSlot}
-                            className="rounded-lg bg-rose-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-900"
+                            className="rounded-lg bg-salon-error px-3 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90"
                         >
                             Pick Another Time
                         </button>
@@ -95,26 +95,26 @@ export function BookingReviewStep({
             )}
 
             {/* Appointment Details */}
-            <div className="space-y-3 rounded-xl border border-[#D9BFA8]/55 bg-[#F8F5EF]/60 p-4 sm:p-5">
-                <h3 className="font-serif text-lg font-semibold text-[#202A29]">
+            <div className="space-y-3 rounded-xl border border-salon-beige/55 bg-salon-cream/60 p-4 sm:p-5">
+                <h3 className="font-serif text-lg font-semibold text-salon-charcoal">
                     Appointment Details
                 </h3>
 
-                <ul className="space-y-2 border-b border-[#D9BFA8]/45 pb-3 text-sm">
+                <ul className="space-y-2 border-b border-salon-beige/45 pb-3 text-sm">
                     {selectedServices.map((svc) => (
                         <li
                             key={svc.id}
                             className="flex items-center justify-between gap-3"
                         >
                             <div>
-                                <span className="font-medium text-[#202A29]">
+                                <span className="font-medium text-salon-charcoal">
                                     {svc.name}
                                 </span>
-                                <span className="ml-2 text-xs text-[#202A29]/60">
+                                <span className="ml-2 text-xs text-salon-charcoal/60">
                                     ({formatDuration(svc.durationMinutes)})
                                 </span>
                             </div>
-                            <span className="font-semibold text-[#202A29]">
+                            <span className="font-semibold text-salon-charcoal">
                                 {formatMoney(svc.price)}
                             </span>
                         </li>
@@ -123,8 +123,8 @@ export function BookingReviewStep({
 
                 <dl className="grid gap-2.5 text-sm sm:grid-cols-2">
                     <div>
-                        <dt className="text-xs text-[#202A29]/60">Stylist</dt>
-                        <dd className="mt-0.5 flex items-center gap-1.5 font-semibold text-[#202A29]">
+                        <dt className="text-xs text-salon-charcoal/60">Stylist</dt>
+                        <dd className="mt-0.5 flex items-center gap-1.5 font-semibold text-salon-charcoal">
                             {selectedStylist ? (
                                 <>
                                     <span
@@ -144,29 +144,29 @@ export function BookingReviewStep({
                     </div>
 
                     <div>
-                        <dt className="text-xs text-[#202A29]/60">
+                        <dt className="text-xs text-salon-charcoal/60">
                             Date &amp; Time
                         </dt>
-                        <dd className="mt-0.5 font-semibold text-[#202A29]">
+                        <dd className="mt-0.5 font-semibold text-salon-charcoal">
                             {formatReadableDate(selectedDate)} at{" "}
                             {formatTimeLabel(selectedTime)}
                         </dd>
                     </div>
 
                     <div>
-                        <dt className="text-xs text-[#202A29]/60">
+                        <dt className="text-xs text-salon-charcoal/60">
                             Estimated Duration
                         </dt>
-                        <dd className="mt-0.5 font-semibold text-[#202A29]">
+                        <dd className="mt-0.5 font-semibold text-salon-charcoal">
                             {formatDuration(totalDurationMinutes)}
                         </dd>
                     </div>
 
                     <div>
-                        <dt className="text-xs text-[#202A29]/60">
+                        <dt className="text-xs text-salon-charcoal/60">
                             Estimated Total
                         </dt>
-                        <dd className="mt-0.5 font-serif text-xl font-semibold text-[#076B61]">
+                        <dd className="mt-0.5 font-serif text-xl font-semibold text-salon-teal">
                             {formatMoney(totalPrice)}
                         </dd>
                     </div>
@@ -174,39 +174,39 @@ export function BookingReviewStep({
             </div>
 
             {/* Customer Details */}
-            <div className="space-y-3 rounded-xl border border-[#D9BFA8]/55 bg-white p-4 sm:p-5">
-                <h3 className="font-serif text-lg font-semibold text-[#202A29]">
+            <div className="space-y-3 rounded-xl border border-salon-beige/55 bg-white p-4 sm:p-5">
+                <h3 className="font-serif text-lg font-semibold text-salon-charcoal">
                     Customer Details
                 </h3>
                 <dl className="grid gap-3 text-sm sm:grid-cols-2">
                     <div>
-                        <dt className="text-xs text-[#202A29]/60">Full Name</dt>
-                        <dd className="mt-0.5 font-semibold text-[#202A29]">
+                        <dt className="text-xs text-salon-charcoal/60">Full Name</dt>
+                        <dd className="mt-0.5 font-semibold text-salon-charcoal">
                             {customerName}
                         </dd>
                     </div>
                     <div>
-                        <dt className="text-xs text-[#202A29]/60">
+                        <dt className="text-xs text-salon-charcoal/60">
                             Phone Number
                         </dt>
-                        <dd className="mt-0.5 font-semibold text-[#202A29]">
+                        <dd className="mt-0.5 font-semibold text-salon-charcoal">
                             {customerPhone}
                         </dd>
                     </div>
                     {customerEmail.trim() && (
                         <div className="sm:col-span-2">
-                            <dt className="text-xs text-[#202A29]/60">Email</dt>
-                            <dd className="mt-0.5 font-medium text-[#202A29]">
+                            <dt className="text-xs text-salon-charcoal/60">Email</dt>
+                            <dd className="mt-0.5 font-medium text-salon-charcoal">
                                 {customerEmail}
                             </dd>
                         </div>
                     )}
                     {notes.trim() && (
                         <div className="sm:col-span-2">
-                            <dt className="text-xs text-[#202A29]/60">
+                            <dt className="text-xs text-salon-charcoal/60">
                                 Notes or Allergies
                             </dt>
-                            <dd className="mt-0.5 rounded-lg bg-[#F8F5EF] p-2.5 text-sm text-[#202A29]">
+                            <dd className="mt-0.5 rounded-lg bg-salon-cream p-2.5 text-sm text-salon-charcoal">
                                 {notes}
                             </dd>
                         </div>
@@ -214,12 +214,12 @@ export function BookingReviewStep({
                 </dl>
             </div>
 
-            <div className="flex flex-col-reverse gap-3 border-t border-[#D9BFA8]/40 pt-4 sm:flex-row sm:justify-between">
+            <div className="flex flex-col-reverse gap-3 border-t border-salon-beige/40 pt-4 sm:flex-row sm:justify-between">
                 <button
                     type="button"
                     disabled={isSubmitting}
                     onClick={onBack}
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#D9BFA8] bg-white px-6 py-3 text-sm font-semibold text-[#202A29] transition-colors hover:bg-[#F8F5EF] disabled:opacity-60"
+                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-salon-beige bg-white px-6 py-3 text-sm font-semibold text-salon-charcoal transition-colors hover:bg-salon-cream disabled:opacity-60"
                 >
                     <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                     <span>Back / Edit Booking</span>
@@ -228,7 +228,7 @@ export function BookingReviewStep({
                     type="button"
                     disabled={isSubmitting}
                     onClick={onConfirm}
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#076B61] px-8 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#05524A] disabled:opacity-60"
+                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-salon-teal px-8 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-salon-teal-dark disabled:opacity-60"
                 >
                     {isSubmitting ? (
                         <>

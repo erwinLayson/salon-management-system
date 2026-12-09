@@ -42,15 +42,15 @@ export function FeaturedServices({
         <section id="services" className="bg-white py-14 sm:py-20">
             <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
                 {/* Header & Category Tabs */}
-                <div className="flex flex-col justify-between gap-6 border-b border-[#D9BFA8]/50 pb-6 md:flex-row md:items-end">
+                <div className="flex flex-col justify-between gap-6 border-b border-salon-beige/50 pb-6 md:flex-row md:items-end">
                     <div className="max-w-xl space-y-2">
-                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#076B61]">
+                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-salon-teal">
                             Curated Menu
                         </p>
-                        <h2 className="font-serif text-3xl font-semibold text-[#202A29] sm:text-4xl">
+                        <h2 className="font-serif text-3xl font-semibold text-salon-charcoal sm:text-4xl">
                             Discover Our Services
                         </h2>
-                        <p className="text-sm text-[#202A29]/75 sm:text-base">
+                        <p className="text-sm text-salon-charcoal/75 sm:text-base">
                             From everyday beauty essentials to a complete
                             transformation, find the perfect treatment for you.
                         </p>
@@ -64,8 +64,8 @@ export function FeaturedServices({
                                 onClick={() => setActiveCategoryId("all")}
                                 className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
                                     activeCategoryId === "all"
-                                        ? "bg-[#076B61] text-white"
-                                        : "bg-[#F8F5EF] text-[#202A29] hover:bg-[#D8EDE6]"
+                                        ? "bg-salon-teal text-white"
+                                        : "bg-salon-cream text-salon-charcoal hover:bg-salon-mint"
                                 }`}
                             >
                                 All Treatments
@@ -78,8 +78,8 @@ export function FeaturedServices({
                                     onClick={() => setActiveCategoryId(cat.id)}
                                     className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
                                         activeCategoryId === cat.id
-                                            ? "bg-[#076B61] text-white"
-                                            : "bg-[#F8F5EF] text-[#202A29] hover:bg-[#D8EDE6]"
+                                            ? "bg-salon-teal text-white"
+                                            : "bg-salon-cream text-salon-charcoal hover:bg-salon-mint"
                                     }`}
                                 >
                                     {cat.name}
@@ -97,9 +97,9 @@ export function FeaturedServices({
                     >
                         {Array.from({ length: 3 }, (_, idx) => (
                             <div key={idx} className="animate-pulse space-y-3">
-                                <div className="aspect-[4/3] w-full rounded-lg bg-[#F8F5EF]" />
-                                <div className="h-5 w-2/3 rounded bg-[#F8F5EF]" />
-                                <div className="h-4 w-full rounded bg-[#F8F5EF]" />
+                                <div className="aspect-[4/3] w-full rounded-lg bg-salon-cream" />
+                                <div className="h-5 w-2/3 rounded bg-salon-cream" />
+                                <div className="h-4 w-full rounded bg-salon-cream" />
                             </div>
                         ))}
                     </div>
@@ -107,13 +107,13 @@ export function FeaturedServices({
 
                 {/* Error State */}
                 {!isLoading && isError && (
-                    <div className="mt-10 rounded-xl bg-[#F8F5EF] p-8 text-center">
-                        <p className="text-sm font-medium text-[#202A29]">
+                    <div className="mt-10 rounded-xl bg-salon-cream p-8 text-center">
+                        <p className="text-sm font-medium text-salon-charcoal">
                             We couldn&apos;t load the live service menu right now.
                         </p>
                         <Link
                             to="/book"
-                            className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#076B61] px-5 py-2.5 text-sm font-semibold text-white"
+                            className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-salon-teal px-5 py-2.5 text-sm font-semibold text-white hover:bg-salon-teal-dark"
                         >
                             <span>Continue to Booking Page</span>
                             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -123,8 +123,8 @@ export function FeaturedServices({
 
                 {/* Empty State */}
                 {!isLoading && !isError && displayedServices.length === 0 && (
-                    <div className="mt-10 rounded-xl bg-[#F8F5EF] p-8 text-center">
-                        <p className="text-sm text-[#202A29]/80">
+                    <div className="mt-10 rounded-xl bg-salon-cream p-8 text-center">
+                        <p className="text-sm text-salon-charcoal/80">
                             No services are available in this category yet.
                         </p>
                     </div>
@@ -138,10 +138,10 @@ export function FeaturedServices({
                             return (
                                 <article
                                     key={svc.id}
-                                    className="group flex flex-col justify-between border-b border-[#D9BFA8]/45 pb-6"
+                                    className="group flex flex-col justify-between border-b border-salon-beige/45 pb-6"
                                 >
                                     <div>
-                                        <div className="overflow-hidden rounded-lg bg-[#F8F5EF]">
+                                        <div className="overflow-hidden rounded-lg bg-salon-cream">
                                             <img
                                                 src={image.src}
                                                 alt={image.alt}
@@ -153,28 +153,28 @@ export function FeaturedServices({
                                         </div>
 
                                         <div className="mt-4 flex items-baseline justify-between gap-3">
-                                            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#076B61]">
+                                            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-salon-teal">
                                                 {svc.categoryName}
                                             </span>
-                                            <span className="font-serif text-lg font-semibold text-[#202A29]">
+                                            <span className="font-serif text-lg font-semibold text-salon-charcoal">
                                                 {formatMoney(svc.price)}
                                             </span>
                                         </div>
 
-                                        <h3 className="mt-1 font-serif text-xl font-semibold text-[#202A29]">
+                                        <h3 className="mt-1 font-serif text-xl font-semibold text-salon-charcoal">
                                             {svc.name}
                                         </h3>
 
-                                        <p className="mt-1.5 text-sm text-[#202A29]/70">
+                                        <p className="mt-1.5 text-sm text-salon-charcoal/70">
                                             Personalized {svc.categoryName.toLowerCase()} care
                                             performed by our dedicated salon stylists.
                                         </p>
                                     </div>
 
                                     <div className="mt-4 flex items-center justify-between gap-3 pt-2">
-                                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#202A29]/70">
+                                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-salon-charcoal/70">
                                             <Clock
-                                                className="h-3.5 w-3.5 text-[#076B61]"
+                                                className="h-3.5 w-3.5 text-salon-teal"
                                                 aria-hidden="true"
                                             />
                                             <span>
@@ -184,7 +184,7 @@ export function FeaturedServices({
 
                                         <Link
                                             to={`/book?serviceId=${svc.id}`}
-                                            className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-[#076B61] transition-colors hover:text-[#05524A]"
+                                            className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-salon-teal transition-colors hover:text-salon-teal-dark"
                                         >
                                             <span>Book Now</span>
                                             <ArrowRight
@@ -203,7 +203,7 @@ export function FeaturedServices({
                     <div className="mt-10 text-center">
                         <Link
                             to="/salon"
-                            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#076B61] px-6 py-2.5 text-sm font-semibold text-[#076B61] transition-colors hover:bg-[#076B61] hover:text-white"
+                            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-salon-teal px-6 py-2.5 text-sm font-semibold text-salon-teal transition-colors hover:bg-salon-teal hover:text-white"
                         >
                             <span>View All {totalFilteredCount} Services</span>
                             <ArrowRight className="h-4 w-4" aria-hidden="true" />

@@ -35,22 +35,22 @@ export function BookingProgress({
                                 }}
                                 className={`group flex w-full flex-col items-start gap-1.5 rounded-xl border p-2.5 text-left transition-all sm:p-3 ${
                                     isCurrent
-                                        ? "border-[#076B61] bg-white shadow-xs"
+                                        ? "border-salon-teal bg-white shadow-xs"
                                         : isCompleted
-                                          ? "border-[#076B61]/30 bg-[#D8EDE6]/55 hover:border-[#076B61]"
+                                          ? "border-salon-teal/30 bg-salon-mint/55 hover:border-salon-teal"
                                           : canNavigate
-                                            ? "border-[#D9BFA8]/65 bg-white/90 hover:border-[#076B61]"
-                                            : "border-[#D9BFA8]/50 bg-white/60 opacity-75"
+                                            ? "border-salon-beige/65 bg-white/90 hover:border-salon-teal"
+                                            : "border-salon-beige/50 bg-white/60 opacity-75"
                                 } ${canNavigate ? "cursor-pointer" : "cursor-default"}`}
                             >
                                 <div className="flex w-full items-center justify-between gap-1">
                                     <span
                                         className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-colors ${
                                             isCurrent
-                                                ? "bg-[#076B61] text-white"
+                                                ? "bg-salon-teal text-white"
                                                 : isCompleted
-                                                  ? "bg-[#076B61] text-white"
-                                                  : "bg-[#F8F5EF] text-[#202A29]/70"
+                                                  ? "bg-salon-teal text-white"
+                                                  : "bg-salon-cream text-salon-charcoal/70"
                                         }`}
                                     >
                                         {isCompleted ? (
@@ -66,8 +66,8 @@ export function BookingProgress({
                                     <span
                                         className={`hidden h-1 flex-1 rounded-full transition-colors sm:block ${
                                             isCompleted || isCurrent
-                                                ? "bg-[#076B61]"
-                                                : "bg-[#D9BFA8]/40"
+                                                ? "bg-salon-teal"
+                                                : "bg-salon-beige/40"
                                         }`}
                                         aria-hidden="true"
                                     />
@@ -76,10 +76,10 @@ export function BookingProgress({
                                 <span
                                     className={`w-full truncate text-[11px] font-semibold sm:text-xs ${
                                         isCurrent
-                                            ? "text-[#076B61]"
+                                            ? "text-salon-teal"
                                             : isCompleted
-                                              ? "text-[#202A29]"
-                                              : "text-[#202A29]/60"
+                                              ? "text-salon-charcoal"
+                                              : "text-salon-charcoal/60"
                                     }`}
                                 >
                                     <span className="sm:hidden">{item.shortLabel}</span>

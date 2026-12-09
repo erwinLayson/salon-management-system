@@ -76,13 +76,13 @@ export function DateSelection({
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                     <Calendar
-                        className="h-4 w-4 text-[#076B61]"
+                        className="h-4 w-4 text-salon-teal"
                         aria-hidden="true"
                     />
-                    <span className="text-sm font-semibold text-[#202A29]">
+                    <span className="text-sm font-semibold text-salon-charcoal">
                         Choose a Date
                     </span>
-                    <span className="text-xs text-[#202A29]/65">
+                    <span className="text-xs text-salon-charcoal/65">
                         ({formatReadableDate(selectedDate)})
                     </span>
                 </div>
@@ -90,7 +90,7 @@ export function DateSelection({
                 <div className="flex items-center gap-2">
                     <label
                         htmlFor="booking-calendar-picker"
-                        className="text-xs font-medium text-[#202A29]/75"
+                        className="text-xs font-medium text-salon-charcoal/75"
                     >
                         Calendar:
                     </label>
@@ -100,7 +100,7 @@ export function DateSelection({
                         min={today}
                         value={selectedDate}
                         onChange={(e) => handleCalendarChange(e.target.value)}
-                        className="rounded-xl border border-[#D9BFA8] bg-white px-3 py-1.5 text-sm text-[#202A29]"
+                        className="rounded-xl border border-salon-beige bg-white px-3 py-1.5 text-sm text-salon-charcoal focus:border-salon-teal"
                     />
                 </div>
             </div>
@@ -122,17 +122,17 @@ export function DateSelection({
                             onClick={() => onSelectDate(day.dateStr)}
                             className={`flex min-w-17 shrink-0 flex-col items-center rounded-xl border px-3 py-2.5 text-xs transition-all ${
                                 !day.isAvailableDay
-                                    ? "cursor-not-allowed border-[#D9BFA8]/35 bg-[#F8F5EF] text-[#202A29]/35 line-through"
+                                    ? "cursor-not-allowed border-salon-beige/35 bg-salon-cream text-salon-charcoal/35 line-through"
                                     : isSelected
-                                      ? "border-[#076B61] bg-[#076B61] text-white shadow-xs"
-                                      : "border-[#D9BFA8]/65 bg-white text-[#202A29] hover:border-[#076B61] hover:bg-[#D8EDE6]/40"
+                                      ? "border-salon-teal bg-salon-teal text-white shadow-xs"
+                                      : "border-salon-beige/65 bg-white text-salon-charcoal hover:border-salon-teal hover:bg-salon-mint/40"
                             }`}
                         >
                             <span
                                 className={`text-[11px] font-medium ${
                                     isSelected
-                                        ? "text-[#D8EDE6]"
-                                        : "text-[#202A29]/65"
+                                        ? "text-salon-mint"
+                                        : "text-salon-charcoal/65"
                                 }`}
                             >
                                 {day.isToday ? "Today" : day.dayName}
@@ -149,7 +149,7 @@ export function DateSelection({
             </div>
 
             {selectedDayOff && (
-                <p className="rounded-xl bg-amber-50 px-3.5 py-2 text-xs font-medium text-amber-900">
+                <p className="rounded-xl border border-salon-beige bg-salon-cream px-3.5 py-2 text-xs font-medium text-salon-charcoal">
                     No working shifts are scheduled on this date for your selected
                     stylist. Please pick another date or choose &ldquo;Any
                     Available Stylist&rdquo;.

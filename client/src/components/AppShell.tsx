@@ -13,8 +13,8 @@ import {
     WifiOff,
     Zap,
 } from "lucide-react";
-import type { ReactNode } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { useState, type ReactNode } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../features/auth/useAuth.ts";
 import { useOnlineStatus } from "../hooks/useOnlineStatus.ts";
 import { useI18n } from "../i18n/useI18n.ts";
@@ -31,7 +31,20 @@ export function AppShell({
     children,
 }: AppShellProps) {
     const { user, logout } = useAuth();
+    const navigate = useNavigate();
     const { locale, t, toggleLocale } = useI18n();
+    const [isSigningOut, setIsSigningOut] = useState(false);
+
+    const handleSignOut = async () => {
+        if (isSigningOut) return;
+        setIsSigningOut(true);
+        try {
+            await logout();
+            navigate("/login", { replace: true });
+        } finally {
+            setIsSigningOut(false);
+        }
+    };
     const {
         isOnline,
         pendingQueue,
@@ -132,11 +145,14 @@ export function AppShell({
                         </button>
                         <button
                             type="button"
-                            onClick={() => void logout()}
-                            className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-rose-50 hover:text-rose-700"
+                            disabled={isSigningOut}
+                            onClick={() => void handleSignOut()}
+                            className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-60"
                         >
                             <LogOut className="h-4 w-4" aria-hidden="true" />
-                            <span>{t.actions.signOut}</span>
+                            <span>
+                                {isSigningOut ? "Signing out..." : t.actions.signOut}
+                            </span>
                         </button>
                     </div>
                 </div>
@@ -196,9 +212,10 @@ export function AppShell({
                             </button>
                             <button
                                 type="button"
-                                onClick={() => void logout()}
+                                disabled={isSigningOut}
+                                onClick={() => void handleSignOut()}
                                 aria-label={t.actions.signOut}
-                                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 md:hidden"
+                                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 disabled:opacity-60 md:hidden"
                             >
                                 <LogOut className="h-4 w-4" aria-hidden="true" />
                             </button>
