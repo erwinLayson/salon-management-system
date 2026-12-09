@@ -106,7 +106,7 @@ export function TimeSlotSelection({
             )}
 
             {!isLoading && isError && (
-                <p className="rounded-xl border border-salon-error-border bg-salon-error-bg px-4 py-3 text-sm text-salon-error">
+                <p className="rounded-xl border border-salon-beige bg-salon-cream px-4 py-3 text-sm text-salon-charcoal/80">
                     Unable to check time availability right now. Please try again.
                 </p>
             )}

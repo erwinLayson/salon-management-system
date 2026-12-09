@@ -2,6 +2,7 @@ import { Router, type Router as ExpressRouter } from "express";
 import { ROLES } from "../constant/index.ts";
 import {
     getStaff,
+    getStaffAppointments,
     patchStaff,
     postStaff,
     putStaffSchedule,
@@ -64,6 +65,13 @@ staffRouter.put(
     validateParams(idParamSchema),
     validateBody(updateStaffServicesSchema),
     putStaffServices,
+);
+
+staffRouter.get(
+    "/:id/appointments",
+    requireRole(ROLES.OWNER),
+    validateParams(idParamSchema),
+    getStaffAppointments,
 );
 
 export default staffRouter;

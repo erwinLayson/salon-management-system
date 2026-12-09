@@ -62,6 +62,7 @@ export const updateAppointmentSchema = z.object({
 export const updateAppointmentStatusSchema = z.object({
     status: z.enum([
         APPOINTMENT_STATUSES.BOOKED,
+        APPOINTMENT_STATUSES.IN_PROGRESS,
         APPOINTMENT_STATUSES.COMPLETED,
         APPOINTMENT_STATUSES.CANCELLED,
         APPOINTMENT_STATUSES.NO_SHOW,

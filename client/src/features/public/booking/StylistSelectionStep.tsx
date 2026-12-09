@@ -1,5 +1,5 @@
-import { AlertCircle, ArrowLeft, ArrowRight, Check, Users } from "lucide-react";
-import { useState } from "react";
+import { ArrowLeft, ArrowRight, Check, Users } from "lucide-react";
+import { useTransactionDialog } from "../../../components/feedback/useTransactionDialog.ts";
 import { DAY_SHORT_LABELS } from "../../../lib/dateFormat.ts";
 import type { PublicCatalogResponse } from "../PublicServicesPage.tsx";
 import { DateSelection } from "./DateSelection.tsx";
@@ -43,17 +43,19 @@ export function StylistSelectionStep({
     onBack,
     onNext,
 }: StylistSelectionStepProps) {
-    const [stepError, setStepError] = useState<string | null>(null);
+    const { showError } = useTransactionDialog();
 
     const handleContinue = () => {
         const availableSet = new Set(
             (availability?.slots ?? []).map((s) => s.time),
         );
         if (!selectedTime || !availableSet.has(selectedTime)) {
-            setStepError("Please choose an available date and time slot.");
+            showError(
+                "Select Date & Time",
+                "Please choose an available date and time slot to continue.",
+            );
             return;
         }
-        setStepError(null);
         onNext();
     };
 
@@ -78,16 +80,6 @@ export function StylistSelectionStep({
                 </p>
             </div>
 
-            {stepError && (
-                <div
-                    role="alert"
-                    className="flex items-center gap-2 rounded-xl border border-salon-error-border bg-salon-error-bg px-4 py-3 text-sm text-salon-error"
-                >
-                    <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{stepError}</span>
-                </div>
-            )}
-
             {/* Stylist Cards */}
             <div className="space-y-3">
                 <div className="flex items-center gap-2">
@@ -109,7 +101,6 @@ export function StylistSelectionStep({
                             type="button"
                             aria-pressed={selectedStaffId === null}
                             onClick={() => {
-                                setStepError(null);
                                 onSelectStaff(null);
                             }}
                             className={`flex items-center justify-between gap-3 rounded-xl border p-3.5 text-left transition-all ${
@@ -146,7 +137,6 @@ export function StylistSelectionStep({
                                     type="button"
                                     aria-pressed={active}
                                     onClick={() => {
-                                        setStepError(null);
                                         onSelectStaff(stylist.id);
                                     }}
                                     className={`flex items-center justify-between gap-3 rounded-xl border p-3.5 text-left transition-all ${
@@ -198,7 +188,6 @@ export function StylistSelectionStep({
                     eligibleStylists={eligibleStylists}
                     selectedStaffId={selectedStaffId}
                     onSelectDate={(d) => {
-                        setStepError(null);
                         onSelectDate(d);
                     }}
                 />
@@ -215,7 +204,6 @@ export function StylistSelectionStep({
                     isLoading={slotsLoading}
                     isError={slotsError}
                     onSelectTime={(t) => {
-                        setStepError(null);
                         onSelectTime(t);
                     }}
                 />

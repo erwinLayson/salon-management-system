@@ -46,6 +46,7 @@ export function useOnlineStatus() {
     const syncNow = async () => {
         const result = await flushOfflineQueue();
         setSyncErrors(result.failedErrors);
+        return result;
     };
 
     const dismissSyncErrors = () => setSyncErrors([]);

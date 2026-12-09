@@ -1,6 +1,7 @@
 import { ArrowLeft, CalendarPlus, Eye, EyeOff, Scissors, Sparkles } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
+import { useTransactionDialog } from "../../components/feedback/useTransactionDialog.ts";
 import { ApiError } from "../../lib/api.ts";
 import { useAuth } from "./useAuth.ts";
 
@@ -12,20 +13,20 @@ const DEMO_ACCOUNTS = [
 
 export function LoginPage() {
     const { login } = useAuth();
+    const { showError } = useTransactionDialog();
     const [identifier, setIdentifier] = useState("");
     const [password, setPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
     const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        setErrorMessage(null);
         setIsSubmitting(true);
         try {
             await login(identifier.trim(), password);
         } catch (err) {
-            setErrorMessage(
+            showError(
+                "Sign In Failed",
                 err instanceof ApiError
                     ? err.message
                     : "Unable to sign in right now. Check your connection.",
@@ -51,15 +52,6 @@ export function LoginPage() {
                         </p>
                     </div>
                 </div>
-
-                {errorMessage && (
-                    <div
-                        role="alert"
-                        className="mb-4 rounded-xl border border-salon-error-border bg-salon-error-bg px-4 py-3 text-sm text-salon-error"
-                    >
-                        {errorMessage}
-                    </div>
-                )}
 
                 <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
                     <div>
@@ -150,7 +142,6 @@ export function LoginPage() {
                                 onClick={() => {
                                     setIdentifier(acct.email);
                                     setPassword("password123");
-                                    setErrorMessage(null);
                                 }}
                                 className="rounded-lg border border-salon-beige/65 bg-salon-cream px-3 py-1.5 text-xs font-medium text-salon-charcoal transition-colors hover:bg-salon-mint/60"
                             >

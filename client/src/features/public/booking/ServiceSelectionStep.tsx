@@ -1,5 +1,6 @@
-import { AlertCircle, ArrowRight, Check, Clock } from "lucide-react";
+import { ArrowRight, Check, Clock } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useTransactionDialog } from "../../../components/feedback/useTransactionDialog.ts";
 import { formatDuration, formatMoney } from "../../../lib/dateFormat.ts";
 import type { PublicCatalogResponse } from "../PublicServicesPage.tsx";
 import { getServiceImage } from "../components/salonAssets.ts";
@@ -23,10 +24,10 @@ export function ServiceSelectionStep({
     onToggleService,
     onNext,
 }: ServiceSelectionStepProps) {
+    const { showError } = useTransactionDialog();
     const [activeCategoryId, setActiveCategoryId] = useState<number | "all">(
         "all",
     );
-    const [stepError, setStepError] = useState<string | null>(null);
 
     const filteredServices = useMemo(() => {
         if (activeCategoryId === "all") return services;
@@ -35,10 +36,12 @@ export function ServiceSelectionStep({
 
     const handleContinue = () => {
         if (selectedServiceIds.length === 0) {
-            setStepError("Please choose at least one service to continue.");
+            showError(
+                "Select a Service",
+                "Please choose at least one service to continue.",
+            );
             return;
         }
-        setStepError(null);
         onNext();
     };
 
@@ -100,16 +103,6 @@ export function ServiceSelectionStep({
                 </div>
             )}
 
-            {stepError && selectedServiceIds.length === 0 && (
-                <div
-                    role="alert"
-                    className="flex items-center gap-2 rounded-xl border border-salon-error-border bg-salon-error-bg px-4 py-3 text-sm text-salon-error"
-                >
-                    <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{stepError}</span>
-                </div>
-            )}
-
             {isLoading && (
                 <div
                     aria-label="Loading services"
@@ -125,10 +118,7 @@ export function ServiceSelectionStep({
             )}
 
             {!isLoading && isError && (
-                <div
-                    role="alert"
-                    className="rounded-xl border border-salon-error-border bg-salon-error-bg p-5 text-sm text-salon-error"
-                >
+                <div className="rounded-xl border border-salon-beige bg-salon-cream p-5 text-sm text-salon-charcoal">
                     Unable to load the salon services right now. Please refresh or
                     try again shortly.
                 </div>
@@ -151,7 +141,6 @@ export function ServiceSelectionStep({
                                 type="button"
                                 aria-pressed={selected}
                                 onClick={() => {
-                                    setStepError(null);
                                     onToggleService(svc.id);
                                 }}
                                 className={`group flex items-stretch gap-3 rounded-xl border p-3 text-left transition-all ${

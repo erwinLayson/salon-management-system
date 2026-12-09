@@ -29,5 +29,17 @@ export const dailySalesQuerySchema = z.object({
         .optional(),
 });
 
+export const salesRangeQuerySchema = z.object({
+    startDate: z
+        .string()
+        .regex(DATE_REGEX, "Start date must be YYYY-MM-DD.")
+        .optional(),
+    endDate: z
+        .string()
+        .regex(DATE_REGEX, "End date must be YYYY-MM-DD.")
+        .optional(),
+});
+
 export type RecordPaymentInput = z.infer<typeof recordPaymentSchema>;
 export type DailySalesQuery = z.infer<typeof dailySalesQuerySchema>;
+export type SalesRangeQuery = z.infer<typeof salesRangeQuerySchema>;

@@ -1,11 +1,13 @@
 export const en = {
     appName: "SalonEase",
     nav: {
+        dashboard: "Dashboard",
         calendar: "Calendar",
         clients: "Clients",
         services: "Services",
         staff: "Staff",
-        sales: "Today's Sales",
+        sales: "Sales & Payments",
+        reports: "Reports",
         myHours: "My Hours",
     },
     actions: {
@@ -33,11 +35,13 @@ export const en = {
     },
     status: {
         booked: "Booked",
+        in_progress: "In Progress",
         completed: "Done",
         cancelled: "Cancelled",
         no_show: "Didn't Show",
         walkIn: "Walk-in",
         paid: "Paid",
+        unpaid: "Unpaid",
     },
     paymentMethods: {
         cash: "Cash",

@@ -143,7 +143,7 @@ export function PublicServicesPage() {
                     )}
 
                     {isError && (
-                        <p className="rounded-xl border border-salon-error-border bg-salon-error-bg p-6 text-sm text-salon-error">
+                        <p className="rounded-xl border border-salon-beige bg-white p-6 text-sm text-salon-charcoal/80">
                             Unable to load services right now. Please try again in a
                             moment.
                         </p>

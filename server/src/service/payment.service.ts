@@ -17,9 +17,11 @@ import {
     findReceiptByClientRequestId,
     findReceiptByPaymentId,
     getDailySalesSummary,
+    getSalesRangeSummary,
     insertPayment,
     type DailySalesSummaryDTO,
     type ReceiptDTO,
+    type SalesRangeSummaryDTO,
 } from "../model/payment.model.ts";
 import type { AuthUser } from "../types/index.ts";
 import type { RecordPaymentInput } from "../validator/payment.validator.ts";
@@ -117,6 +119,19 @@ export async function fetchDailySalesSummary(
 ): Promise<DailySalesSummaryDTO> {
     const targetDate = dateStr ?? formatLocalDate(new Date());
     return getDailySalesSummary(targetDate);
+}
+
+export async function fetchSalesRangeSummary(
+    startDate?: string,
+    endDate?: string,
+): Promise<SalesRangeSummaryDTO> {
+    const today = formatLocalDate(new Date());
+    const resolvedStart = startDate ?? today;
+    const resolvedEnd = endDate ?? resolvedStart;
+    if (resolvedStart > resolvedEnd) {
+        throw badRequest("Start date must not be after end date.");
+    }
+    return getSalesRangeSummary(resolvedStart, resolvedEnd);
 }
 
 export async function fetchReceiptByPaymentId(

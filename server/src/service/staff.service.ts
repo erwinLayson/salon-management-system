@@ -2,6 +2,7 @@ import { withTransaction } from "../config/database.ts";
 import { ROLES } from "../constant/index.ts";
 import { badRequest, notFound } from "../helper/appError.ts";
 import { hashPassword } from "../helper/password.ts";
+import { findAppointmentsByStaff, type AppointmentDTO } from "../model/appointment.model.ts";
 import { findServicesByIds } from "../model/service.model.ts";
 import {
     findAllStaff,
@@ -188,4 +189,17 @@ export async function setStaffServices(
         throw notFound("Staff profile not found.");
     }
     return updated;
+}
+
+export async function listStaffAppointments(staffId: number): Promise<{
+    staffMember: StaffMemberDTO;
+    appointments: AppointmentDTO[];
+}> {
+    const all = await findAllStaff(true);
+    const staffMember = all.find((m) => m.id === staffId);
+    if (!staffMember) {
+        throw notFound("Staff profile not found.");
+    }
+    const appointments = await findAppointmentsByStaff(staffId, 50);
+    return { staffMember, appointments };
 }

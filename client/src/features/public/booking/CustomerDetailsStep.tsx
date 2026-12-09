@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import { useTransactionDialog } from "../../../components/feedback/useTransactionDialog.ts";
 
 interface CustomerDetailsStepProps {
     customerName: string;
@@ -50,6 +51,7 @@ export function CustomerDetailsStep({
     onBack,
     onNext,
 }: CustomerDetailsStepProps) {
+    const { showError } = useTransactionDialog();
     const [touched, setTouched] = useState<{
         name: boolean;
         phone: boolean;
@@ -76,12 +78,16 @@ export function CustomerDetailsStep({
     const handleSubmit = (e: FormEvent) => {
         e.preventDefault();
         setSubmittedOnce(true);
-        if (allErrors.name || allErrors.phone || allErrors.email) {
+        const firstMsg = allErrors.name ?? allErrors.phone ?? allErrors.email;
+        if (firstMsg) {
             const firstInvalidId = allErrors.name
                 ? "booking-cust-name"
                 : allErrors.phone
                   ? "booking-cust-phone"
                   : "booking-cust-email";
+            showError("Check Contact Details", firstMsg, {
+                onAction: () => document.getElementById(firstInvalidId)?.focus(),
+            });
             document.getElementById(firstInvalidId)?.focus();
             return;
         }

@@ -1,7 +1,8 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { AlertTriangle, Clock, Search, UserPlus, Zap } from "lucide-react";
+import { Clock, Search, UserPlus, Zap } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
 import { ModalDialog } from "../../components/ModalDialog.tsx";
+import { useTransactionDialog } from "../../components/feedback/useTransactionDialog.ts";
 import { useI18n } from "../../i18n/useI18n.ts";
 import {
     ApiError,
@@ -100,6 +101,7 @@ function BookingModalBody({
 }) {
     const { user } = useAuth();
     const { t } = useI18n();
+    const { showSuccess, showError, showInfo } = useTransactionDialog();
     const isOwner = user?.role === "owner";
 
     const initial = getInitialBookingState(seed, isOwner, user?.id);
@@ -127,9 +129,6 @@ function BookingModalBody({
     const [notes, setNotes] = useState(initial.notes);
     const [isWalkIn, setIsWalkIn] = useState(initial.isWalkIn);
 
-    const [errorMsg, setErrorMsg] = useState<string | null>(null);
-    const [outsideScheduleCanOverride, setOutsideScheduleCanOverride] =
-        useState(false);
     const [requestId] = useState<string>(() => generateClientRequestId());
 
     const { data: categoriesData } = useQuery({
@@ -245,7 +244,21 @@ function BookingModalBody({
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["appointments"] });
             await queryClient.invalidateQueries({ queryKey: ["clients"] });
+            await queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+            await queryClient.invalidateQueries({ queryKey: ["sales"] });
             onClose();
+            showSuccess(
+                seed.mode === "edit"
+                    ? "Booking Updated"
+                    : isWalkIn
+                      ? "Walk-in Recorded"
+                      : "Booking Saved",
+                seed.mode === "edit"
+                    ? "Appointment details have been updated."
+                    : isWalkIn
+                      ? "Walk-in visit added to the schedule."
+                      : "Appointment added to the salon schedule.",
+            );
         },
         onError: (err, allowOutsideSchedule) => {
             if (isNetworkOfflineError(err) && seed.mode === "create") {
@@ -282,43 +295,57 @@ function BookingModalBody({
                     createdAt: new Date().toISOString(),
                 });
                 onClose();
+                showInfo("Saved Offline", t.offline.queuedNotice);
                 return;
             }
 
             if (err instanceof ApiError) {
-                setErrorMsg(err.message);
                 const details = err.details as { canOverride?: boolean } | undefined;
-                setOutsideScheduleCanOverride(
-                    err.code === "OUTSIDE_SCHEDULE" && Boolean(details?.canOverride),
+                const canOverride =
+                    err.code === "OUTSIDE_SCHEDULE" && Boolean(details?.canOverride);
+                showError(
+                    canOverride ? "Outside Working Hours" : "Booking Not Saved",
+                    err.message,
+                    canOverride
+                        ? {
+                              actionLabel: "Override schedule & save anyway",
+                              onAction: () => mutation.mutate(true),
+                          }
+                        : undefined,
                 );
                 return;
             }
-            setErrorMsg("Could not save booking. Please try again.");
+            showError(
+                "Booking Not Saved",
+                "Could not save booking. Please try again.",
+            );
         },
     });
 
     const handleSubmit = (e: FormEvent, allowOverride = false) => {
         e.preventDefault();
-        setErrorMsg(null);
-        setOutsideScheduleCanOverride(false);
 
         if (selectedServiceIds.length === 0) {
-            setErrorMsg("Please tap at least one service.");
+            showError("Select Services", "Please tap at least one service.");
             return;
         }
         if (resolvedStaffId <= 0) {
-            setErrorMsg("Please choose a stylist.");
+            showError("Select Stylist", "Please choose a stylist.");
             return;
         }
         if (
             clientMode === "new" &&
             (!newClientName.trim() || !newClientPhone.trim())
         ) {
-            setErrorMsg("Please enter both client name and phone number.");
+            showError(
+                "Missing Client Details",
+                "Please enter both client name and phone number.",
+            );
             return;
         }
         if (clientMode === "search" && !isWalkIn && !selectedClient) {
-            setErrorMsg(
+            showError(
+                "Choose a Client",
                 "Please choose a client, add a new client, or switch to quick walk-in.",
             );
             return;
@@ -329,45 +356,19 @@ function BookingModalBody({
 
     return (
         <form onSubmit={(e) => handleSubmit(e, false)} className="space-y-5">
-            {errorMsg && (
-                <div
-                    role="alert"
-                    className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900"
-                >
-                    <div className="flex items-start gap-2">
-                        <AlertTriangle
-                            className="mt-0.5 h-4 w-4 shrink-0"
-                            aria-hidden="true"
-                        />
-                        <div className="flex-1">
-                            <p className="font-medium">{errorMsg}</p>
-                            {outsideScheduleCanOverride && (
-                                <button
-                                    type="button"
-                                    onClick={() => mutation.mutate(true)}
-                                    className="mt-2 rounded-lg bg-amber-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-800"
-                                >
-                                    Override schedule &amp; save anyway
-                                </button>
-                            )}
-                        </div>
-                    </div>
-                </div>
-            )}
-
             {/* Step 1: Client */}
             <fieldset className="space-y-2.5">
-                <legend className="text-sm font-bold text-slate-900">
+                <legend className="text-sm font-bold text-salon-charcoal">
                     1. Client
                 </legend>
                 <div className="flex flex-wrap gap-2">
                     <button
                         type="button"
                         onClick={() => setClientMode("search")}
-                        className={`rounded-xl border px-3 py-2 text-xs font-semibold ${
+                        className={`rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors ${
                             clientMode === "search"
-                                ? "border-teal-700 bg-teal-50 text-teal-800"
-                                : "border-slate-200 bg-white text-slate-700"
+                                ? "border-salon-teal bg-salon-mint text-salon-teal"
+                                : "border-salon-beige/70 bg-white text-salon-charcoal"
                         }`}
                     >
                         Find Client
@@ -379,10 +380,10 @@ function BookingModalBody({
                                 setClientMode("new");
                                 setSelectedClient(null);
                             }}
-                            className={`inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold ${
+                            className={`inline-flex items-center gap-1 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors ${
                                 clientMode === "new"
-                                    ? "border-teal-700 bg-teal-50 text-teal-800"
-                                    : "border-slate-200 bg-white text-slate-700"
+                                    ? "border-salon-teal bg-salon-mint text-salon-teal"
+                                    : "border-salon-beige/70 bg-white text-salon-charcoal"
                             }`}
                         >
                             <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -396,13 +397,13 @@ function BookingModalBody({
                             setSelectedClient(null);
                             setIsWalkIn(true);
                         }}
-                        className={`inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold ${
+                        className={`inline-flex items-center gap-1 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors ${
                             clientMode === "unnamed"
-                                ? "border-amber-600 bg-amber-50 text-amber-900"
-                                : "border-slate-200 bg-white text-slate-700"
+                                ? "border-salon-teal bg-salon-cream text-salon-charcoal ring-1 ring-salon-teal/35"
+                                : "border-salon-beige/70 bg-white text-salon-charcoal"
                         }`}
                     >
-                        <Zap className="h-3.5 w-3.5" aria-hidden="true" />
+                        <Zap className="h-3.5 w-3.5 text-salon-teal" aria-hidden="true" />
                         <span>{t.actions.unnamedWalkIn}</span>
                     </button>
                 </div>
@@ -410,12 +411,12 @@ function BookingModalBody({
                 {clientMode === "search" && (
                     <div className="space-y-2">
                         {selectedClient ? (
-                            <div className="flex items-center justify-between gap-2 rounded-xl border border-teal-300 bg-teal-50 px-3.5 py-2.5">
+                            <div className="flex items-center justify-between gap-2 rounded-xl border border-salon-teal/40 bg-salon-mint/55 px-3.5 py-2.5">
                                 <div>
-                                    <p className="text-sm font-semibold text-teal-950">
+                                    <p className="text-sm font-semibold text-salon-charcoal">
                                         {selectedClient.name}
                                     </p>
-                                    <p className="text-xs text-teal-800">
+                                    <p className="text-xs text-salon-teal">
                                         {selectedClient.phone}
                                         {selectedClient.notes
                                             ? ` • Note: ${selectedClient.notes}`
@@ -425,7 +426,7 @@ function BookingModalBody({
                                 <button
                                     type="button"
                                     onClick={() => setSelectedClient(null)}
-                                    className="rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-xs font-semibold text-teal-900"
+                                    className="rounded-full border border-salon-teal/40 bg-white px-3 py-1 text-xs font-semibold text-salon-teal"
                                 >
                                     Change
                                 </button>
@@ -434,7 +435,7 @@ function BookingModalBody({
                             <>
                                 <div className="relative">
                                     <Search
-                                        className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-slate-400"
+                                        className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-salon-charcoal/45"
                                         aria-hidden="true"
                                     />
                                     <input
@@ -443,27 +444,27 @@ function BookingModalBody({
                                         placeholder="Search name or phone..."
                                         value={clientSearch}
                                         onChange={(e) => setClientSearch(e.target.value)}
-                                        className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-slate-900"
+                                        className="w-full rounded-xl border border-salon-beige bg-white py-2.5 pl-9 pr-3 text-salon-charcoal focus:border-salon-teal"
                                     />
                                 </div>
-                                <div className="max-h-36 divide-y divide-slate-100 overflow-y-auto rounded-xl border border-slate-200 bg-white">
+                                <div className="max-h-36 divide-y divide-salon-beige/35 overflow-y-auto rounded-xl border border-salon-beige/65 bg-white">
                                     {(clientsData?.clients ?? []).slice(0, 6).map((c) => (
                                         <button
                                             key={c.id}
                                             type="button"
                                             onClick={() => setSelectedClient(c)}
-                                            className="flex w-full items-center justify-between px-3 py-2 text-left hover:bg-slate-50"
+                                            className="flex w-full items-center justify-between px-3 py-2 text-left hover:bg-salon-cream"
                                         >
-                                            <span className="text-sm font-medium text-slate-900">
+                                            <span className="text-sm font-medium text-salon-charcoal">
                                                 {c.name}
                                             </span>
-                                            <span className="text-xs text-slate-500">
+                                            <span className="text-xs text-salon-charcoal/60">
                                                 {c.phone}
                                             </span>
                                         </button>
                                     ))}
                                     {(clientsData?.clients ?? []).length === 0 && (
-                                        <p className="px-3 py-2 text-xs text-slate-500">
+                                        <p className="px-3 py-2 text-xs text-salon-charcoal/60">
                                             No matching clients — click &ldquo;+ New client&rdquo;.
                                         </p>
                                     )}
@@ -474,11 +475,11 @@ function BookingModalBody({
                 )}
 
                 {clientMode === "new" && (
-                    <div className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-2">
+                    <div className="grid gap-3 rounded-xl border border-salon-beige/65 bg-salon-cream/60 p-3 sm:grid-cols-2">
                         <div>
                             <label
                                 htmlFor="quick-client-name"
-                                className="block text-xs font-semibold text-slate-700"
+                                className="block text-xs font-semibold text-salon-charcoal"
                             >
                                 Client Name *
                             </label>
@@ -488,13 +489,13 @@ function BookingModalBody({
                                 autoComplete="name"
                                 value={newClientName}
                                 onChange={(e) => setNewClientName(e.target.value)}
-                                className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2"
+                                className="mt-1 w-full rounded-xl border border-salon-beige bg-white px-3 py-2 text-salon-charcoal focus:border-salon-teal"
                             />
                         </div>
                         <div>
                             <label
                                 htmlFor="quick-client-phone"
-                                className="block text-xs font-semibold text-slate-700"
+                                className="block text-xs font-semibold text-salon-charcoal"
                             >
                                 Phone Number *
                             </label>
@@ -505,13 +506,13 @@ function BookingModalBody({
                                 autoComplete="tel"
                                 value={newClientPhone}
                                 onChange={(e) => setNewClientPhone(e.target.value)}
-                                className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2"
+                                className="mt-1 w-full rounded-xl border border-salon-beige bg-white px-3 py-2 text-salon-charcoal focus:border-salon-teal"
                             />
                         </div>
                         <div className="sm:col-span-2">
                             <label
                                 htmlFor="quick-client-notes"
-                                className="block text-xs font-semibold text-slate-700"
+                                className="block text-xs font-semibold text-salon-charcoal"
                             >
                                 {t.labels.notesHint}
                             </label>
@@ -520,7 +521,7 @@ function BookingModalBody({
                                 type="text"
                                 value={newClientNotes}
                                 onChange={(e) => setNewClientNotes(e.target.value)}
-                                className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2"
+                                className="mt-1 w-full rounded-xl border border-salon-beige bg-white px-3 py-2 text-salon-charcoal focus:border-salon-teal"
                             />
                         </div>
                     </div>
@@ -529,17 +530,17 @@ function BookingModalBody({
 
             {/* Step 2: Services */}
             <fieldset className="space-y-2.5">
-                <legend className="text-sm font-bold text-slate-900">
+                <legend className="text-sm font-bold text-salon-charcoal">
                     2. Services
                 </legend>
                 <div className="flex flex-wrap gap-1.5">
                     <button
                         type="button"
                         onClick={() => setActiveCategoryId("all")}
-                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                        className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
                             activeCategoryId === "all"
-                                ? "bg-slate-900 text-white"
-                                : "bg-slate-100 text-slate-700"
+                                ? "bg-salon-teal text-white"
+                                : "bg-salon-cream text-salon-charcoal"
                         }`}
                     >
                         All
@@ -549,10 +550,10 @@ function BookingModalBody({
                             key={cat.id}
                             type="button"
                             onClick={() => setActiveCategoryId(cat.id)}
-                            className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                            className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
                                 activeCategoryId === cat.id
-                                    ? "bg-slate-900 text-white"
-                                    : "bg-slate-100 text-slate-700"
+                                    ? "bg-salon-teal text-white"
+                                    : "bg-salon-cream text-salon-charcoal"
                             }`}
                         >
                             {cat.name}
@@ -569,21 +570,21 @@ function BookingModalBody({
                                 type="button"
                                 aria-pressed={selected}
                                 onClick={() => toggleService(svc.id)}
-                                className={`flex items-center justify-between rounded-xl border px-3 py-2.5 text-left transition ${
+                                className={`flex items-center justify-between rounded-xl border px-3 py-2.5 text-left transition-colors ${
                                     selected
-                                        ? "border-teal-700 bg-teal-50 text-teal-950"
-                                        : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50"
+                                        ? "border-salon-teal bg-salon-mint/55 text-salon-charcoal ring-1 ring-salon-teal"
+                                        : "border-salon-beige/65 bg-white text-salon-charcoal hover:bg-salon-cream/60"
                                 }`}
                             >
                                 <div className="min-w-0 pr-2">
                                     <p className="truncate text-sm font-semibold">
                                         {svc.name}
                                     </p>
-                                    <p className="text-xs text-slate-500">
+                                    <p className="text-xs text-salon-charcoal/60">
                                         {svc.durationMinutes} min
                                     </p>
                                 </div>
-                                <span className="shrink-0 text-sm font-bold">
+                                <span className="shrink-0 text-sm font-bold text-salon-teal">
                                     {formatMoney(svc.price)}
                                 </span>
                             </button>
@@ -592,9 +593,9 @@ function BookingModalBody({
                 </div>
 
                 {selectedSummary.count > 0 && (
-                    <div className="flex items-center justify-between rounded-xl bg-slate-100 px-3.5 py-2 text-xs font-semibold text-slate-800">
+                    <div className="flex items-center justify-between rounded-xl bg-salon-cream px-3.5 py-2 text-xs font-semibold text-salon-charcoal">
                         <span className="inline-flex items-center gap-1.5">
-                            <Clock className="h-4 w-4 text-teal-700" aria-hidden="true" />
+                            <Clock className="h-4 w-4 text-salon-teal" aria-hidden="true" />
                             {selectedSummary.count} selected •{" "}
                             {formatDuration(selectedSummary.totalMinutes)}
                         </span>
@@ -605,7 +606,7 @@ function BookingModalBody({
 
             {/* Step 3: Stylist & Time */}
             <fieldset className="space-y-3">
-                <legend className="text-sm font-bold text-slate-900">
+                <legend className="text-sm font-bold text-salon-charcoal">
                     3. Stylist &amp; Time
                 </legend>
                 <div className="flex flex-wrap gap-2">
@@ -624,10 +625,10 @@ function BookingModalBody({
                                     type="button"
                                     aria-pressed={active}
                                     onClick={() => setStaffId(member.id)}
-                                    className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold ${
+                                    className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-semibold transition-colors ${
                                         active
-                                            ? "border-slate-900 bg-slate-900 text-white"
-                                            : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50"
+                                            ? "border-salon-charcoal bg-salon-charcoal text-white"
+                                            : "border-salon-beige bg-white text-salon-charcoal hover:bg-salon-cream"
                                     }`}
                                 >
                                     <span
@@ -639,7 +640,7 @@ function BookingModalBody({
                                     {!offersAll && (
                                         <span
                                             className={`text-[11px] ${
-                                                active ? "text-amber-300" : "text-amber-700"
+                                                active ? "text-salon-mint" : "text-salon-teal"
                                             }`}
                                         >
                                             (Other skill)
@@ -654,7 +655,7 @@ function BookingModalBody({
                     <div>
                         <label
                             htmlFor="booking-date"
-                            className="block text-xs font-semibold text-slate-700"
+                            className="block text-xs font-semibold text-salon-charcoal"
                         >
                             Date
                         </label>
@@ -664,13 +665,13 @@ function BookingModalBody({
                             required
                             value={dateStr}
                             onChange={(e) => setDateStr(e.target.value)}
-                            className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2"
+                            className="mt-1 w-full rounded-xl border border-salon-beige bg-white px-3 py-2 text-salon-charcoal focus:border-salon-teal"
                         />
                     </div>
                     <div>
                         <label
                             htmlFor="booking-time"
-                            className="block text-xs font-semibold text-slate-700"
+                            className="block text-xs font-semibold text-salon-charcoal"
                         >
                             Start Time
                         </label>
@@ -680,7 +681,7 @@ function BookingModalBody({
                             required
                             value={timeStr}
                             onChange={(e) => setTimeStr(e.target.value)}
-                            className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2"
+                            className="mt-1 w-full rounded-xl border border-salon-beige bg-white px-3 py-2 text-salon-charcoal focus:border-salon-teal"
                         />
                     </div>
                 </div>
@@ -688,7 +689,7 @@ function BookingModalBody({
                 <div>
                     <label
                         htmlFor="booking-notes"
-                        className="block text-xs font-semibold text-slate-700"
+                        className="block text-xs font-semibold text-salon-charcoal"
                     >
                         Visit Notes (optional)
                     </label>
@@ -698,18 +699,18 @@ function BookingModalBody({
                         placeholder="Any request for this visit..."
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}
-                        className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2"
+                        className="mt-1 w-full rounded-xl border border-salon-beige bg-white px-3 py-2 text-salon-charcoal focus:border-salon-teal"
                     />
                 </div>
             </fieldset>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
-                <label className="inline-flex items-center gap-2 text-sm font-medium text-slate-700">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-salon-beige/45 pt-4">
+                <label className="inline-flex items-center gap-2 text-sm font-medium text-salon-charcoal">
                     <input
                         type="checkbox"
                         checked={isWalkIn}
                         onChange={(e) => setIsWalkIn(e.target.checked)}
-                        className="h-4 w-4 accent-teal-700"
+                        className="h-4 w-4 accent-salon-teal"
                     />
                     <span>Mark as walk-in</span>
                 </label>
@@ -717,14 +718,14 @@ function BookingModalBody({
                     <button
                         type="button"
                         onClick={onClose}
-                        className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+                        className="rounded-full border border-salon-beige bg-white px-4 py-2.5 text-sm font-semibold text-salon-charcoal hover:bg-salon-cream"
                     >
                         {t.actions.cancel}
                     </button>
                     <button
                         type="submit"
                         disabled={mutation.isPending}
-                        className="rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-60"
+                        className="rounded-full bg-salon-teal px-5 py-2.5 text-sm font-semibold text-white hover:bg-salon-teal-dark disabled:opacity-60"
                     >
                         {mutation.isPending
                             ? "Saving..."

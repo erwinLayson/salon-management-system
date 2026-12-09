@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { useTransactionDialog } from "../../components/feedback/useTransactionDialog.ts";
 import {
     ApiError,
     apiRequest,
@@ -25,6 +26,7 @@ import type {
 
 export function PublicBookingPage() {
     const [searchParams] = useSearchParams();
+    const { showSuccess, showError } = useTransactionDialog();
     const initialServiceId = Number(searchParams.get("serviceId"));
     const initialStaffId = Number(searchParams.get("staffId"));
 
@@ -50,8 +52,6 @@ export function PublicBookingPage() {
     const [customerEmail, setCustomerEmail] = useState("");
     const [notes, setNotes] = useState("");
 
-    const [submitError, setSubmitError] = useState<string | null>(null);
-    const [slotUnavailableError, setSlotUnavailableError] = useState(false);
     const [requestId, setRequestId] = useState<string>(() =>
         generateClientRequestId(),
     );
@@ -149,8 +149,6 @@ export function PublicBookingPage() {
     };
 
     const goToStep = (nextStep: BookingStep) => {
-        setSubmitError(null);
-        setSlotUnavailableError(false);
         setCurrentStep(nextStep);
         setHighestReachedStep((prev) =>
             nextStep > prev ? nextStep : prev,
@@ -189,20 +187,36 @@ export function PublicBookingPage() {
                 queryKey: ["public", "availability"],
             });
             scrollToTopCleanly();
+            showSuccess(
+                "Appointment Reserved",
+                `Booking ${res.booking.referenceCode} is confirmed for ${res.booking.customerName}.`,
+            );
         },
         onError: async (err) => {
             if (err instanceof ApiError) {
-                setSubmitError(err.message);
-                if (err.code === "SLOT_UNAVAILABLE") {
-                    setSlotUnavailableError(true);
+                const isSlotTaken = err.code === "SLOT_UNAVAILABLE";
+                if (isSlotTaken) {
                     setSelectedTime(null);
                     await queryClient.invalidateQueries({
                         queryKey: availabilityQueryKey,
                     });
                 }
+                showError(
+                    isSlotTaken
+                        ? "Time Slot Unavailable"
+                        : "Booking Could Not Be Completed",
+                    err.message,
+                    isSlotTaken
+                        ? {
+                              actionLabel: "Pick Another Time",
+                              onAction: () => goToStep(2),
+                          }
+                        : undefined,
+                );
                 return;
             }
-            setSubmitError(
+            showError(
+                "Connection Error",
                 "Unable to complete booking. Please check your connection and try again.",
             );
         },
@@ -214,8 +228,6 @@ export function PublicBookingPage() {
         setHighestReachedStep(1);
         setSelectedTime(null);
         setNotes("");
-        setSubmitError(null);
-        setSlotUnavailableError(false);
         setRequestId(generateClientRequestId());
         scrollToTopCleanly();
     };
@@ -339,13 +351,8 @@ export function PublicBookingPage() {
                                 customerEmail={customerEmail}
                                 notes={notes}
                                 isSubmitting={bookMutation.isPending}
-                                errorMsg={submitError}
-                                slotUnavailableError={slotUnavailableError}
                                 onBack={() => goToStep(3)}
-                                onChangeTimeSlot={() => goToStep(2)}
                                 onConfirm={() => {
-                                    setSubmitError(null);
-                                    setSlotUnavailableError(false);
                                     bookMutation.mutate();
                                 }}
                             />

@@ -1,5 +1,10 @@
 export type UserRole = "owner" | "staff";
-export type AppointmentStatus = "booked" | "completed" | "cancelled" | "no_show";
+export type AppointmentStatus =
+    | "booked"
+    | "in_progress"
+    | "completed"
+    | "cancelled"
+    | "no_show";
 export type PaymentMethod = "cash" | "card" | "e_wallet";
 
 export interface AuthUser {
@@ -71,9 +76,11 @@ export interface AppointmentPaymentSummary {
 
 export interface Appointment {
     id: number;
+    referenceCode: string;
     clientId: number | null;
     clientName: string | null;
     clientPhone: string | null;
+    clientEmail: string | null;
     clientNotes: string | null;
     staffId: number;
     staffName: string;
@@ -144,4 +151,100 @@ export interface DailySalesSummary {
         walkIn: number;
     };
     receipts: Receipt[];
+}
+
+export interface SalesRangeSummary {
+    startDate: string;
+    endDate: string;
+    totalPaymentsReceived: number;
+    outstandingBalance: number;
+    transactionCount: number;
+    unpaidAppointmentCount: number;
+    byMethod: {
+        cash: number;
+        card: number;
+        e_wallet: number;
+    };
+    appointmentCounts: {
+        booked: number;
+        in_progress: number;
+        completed: number;
+        cancelled: number;
+        no_show: number;
+        walkIn: number;
+    };
+    receipts: Receipt[];
+    unpaidAppointments: Appointment[];
+}
+
+export interface RevenueTrendPoint {
+    key: string;
+    label: string;
+    revenue: number;
+    transactions: number;
+}
+
+export interface AdminDashboardData {
+    anchorDate: string;
+    period: "daily" | "weekly" | "monthly";
+    stats: {
+        todayAppointments: number;
+        todayRevenue: number;
+        pendingAppointments: number;
+        totalClients: number;
+        completedServicesToday: number;
+    };
+    revenueAnalytics: {
+        period: "daily" | "weekly" | "monthly";
+        periodStart: string;
+        periodEnd: string;
+        dailyRevenue: number;
+        weeklyRevenue: number;
+        monthlyRevenue: number;
+        periodRevenue: number;
+        periodTransactions: number;
+        outstandingBalance: number;
+        byMethod: {
+            cash: number;
+            card: number;
+            e_wallet: number;
+        };
+        trends: RevenueTrendPoint[];
+    };
+    upcomingAppointments: Appointment[];
+    popularServices: Array<{
+        serviceId: number;
+        name: string;
+        categoryName: string;
+        bookingCount: number;
+        paidRevenue: number;
+    }>;
+    recentTransactions: Receipt[];
+}
+
+export interface StaffDashboardData {
+    anchorDate: string;
+    stats: {
+        todayAppointments: number;
+        completedToday: number;
+        upcomingCount: number;
+        todayCompletedServices: number;
+        workingHoursToday: StaffSchedule | null;
+        earningsConfigured: boolean;
+    };
+    todaySchedule: Appointment[];
+    upcomingClients: Array<{
+        appointment: Appointment;
+        clientPreviousVisits: number;
+    }>;
+    personalPerformance: {
+        completedThisWeek: number;
+        completedThisMonth: number;
+        servicesPerformedThisMonth: number;
+        topPersonalServices: Array<{
+            serviceId: number;
+            name: string;
+            count: number;
+        }>;
+    };
 }

@@ -48,35 +48,35 @@ export function ReceiptModal({ receipt, onClose }: ReceiptModalProps) {
         >
             {receipt && (
                 <div className="space-y-4">
-                    <div className="receipt-print-area rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-900">
-                        <div className="border-b border-dashed border-slate-300 pb-3 text-center">
-                            <p className="text-base font-bold">{receipt.salonName}</p>
-                            <p className="text-xs text-slate-600">
+                    <div className="receipt-print-area rounded-xl border border-salon-beige/70 bg-salon-cream/70 p-4 text-sm text-salon-charcoal">
+                        <div className="border-b border-dashed border-salon-beige pb-3 text-center">
+                            <p className="font-serif text-lg font-semibold">{receipt.salonName}</p>
+                            <p className="text-xs text-salon-charcoal/70">
                                 {receipt.receiptNumber}
                             </p>
-                            <p className="text-xs text-slate-600">
+                            <p className="text-xs text-salon-charcoal/70">
                                 {formatDateTimeLabel(receipt.paidAt)}
                             </p>
                         </div>
 
                         <dl className="mt-3 space-y-1 text-xs">
                             <div className="flex justify-between">
-                                <dt className="text-slate-500">Client</dt>
+                                <dt className="text-salon-charcoal/65">Client</dt>
                                 <dd className="font-medium">{receipt.clientName}</dd>
                             </div>
                             <div className="flex justify-between">
-                                <dt className="text-slate-500">Stylist</dt>
+                                <dt className="text-salon-charcoal/65">Stylist</dt>
                                 <dd className="font-medium">{receipt.staffName}</dd>
                             </div>
                             <div className="flex justify-between">
-                                <dt className="text-slate-500">Paid by</dt>
+                                <dt className="text-salon-charcoal/65">Paid by</dt>
                                 <dd className="font-medium">
                                     {t.paymentMethods[receipt.method]}
                                 </dd>
                             </div>
                         </dl>
 
-                        <ul className="mt-3 space-y-1.5 border-y border-dashed border-slate-300 py-3">
+                        <ul className="mt-3 space-y-1.5 border-y border-dashed border-salon-beige py-3">
                             {receipt.services.map((svc, idx) => (
                                 <li
                                     key={`${svc.name}-${idx}`}
@@ -84,7 +84,7 @@ export function ReceiptModal({ receipt, onClose }: ReceiptModalProps) {
                                 >
                                     <span>
                                         {svc.name}{" "}
-                                        <span className="text-xs text-slate-500">
+                                        <span className="text-xs text-salon-charcoal/60">
                                             ({svc.durationMinutes}m)
                                         </span>
                                     </span>
@@ -97,10 +97,10 @@ export function ReceiptModal({ receipt, onClose }: ReceiptModalProps) {
 
                         <div className="mt-3 flex items-center justify-between text-base font-bold">
                             <span>Total Paid</span>
-                            <span>{formatMoney(receipt.amount)}</span>
+                            <span className="text-salon-teal">{formatMoney(receipt.amount)}</span>
                         </div>
                         {receipt.notes && (
-                            <p className="mt-2 text-xs text-slate-600">
+                            <p className="mt-2 text-xs text-salon-charcoal/70">
                                 Note: {receipt.notes}
                             </p>
                         )}
@@ -110,7 +110,7 @@ export function ReceiptModal({ receipt, onClose }: ReceiptModalProps) {
                         <button
                             type="button"
                             onClick={() => window.print()}
-                            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800"
+                            className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-salon-teal px-4 py-2.5 text-sm font-semibold text-white hover:bg-salon-teal-dark"
                         >
                             <Printer className="h-4 w-4" aria-hidden="true" />
                             <span>{t.actions.printReceipt}</span>
@@ -118,10 +118,10 @@ export function ReceiptModal({ receipt, onClose }: ReceiptModalProps) {
                         <button
                             type="button"
                             onClick={() => void handleCopy()}
-                            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-100"
+                            className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-salon-beige bg-white px-4 py-2.5 text-sm font-semibold text-salon-charcoal hover:bg-salon-cream"
                         >
                             {copied ? (
-                                <Check className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                                <Check className="h-4 w-4 text-salon-teal" aria-hidden="true" />
                             ) : (
                                 <Copy className="h-4 w-4" aria-hidden="true" />
                             )}
