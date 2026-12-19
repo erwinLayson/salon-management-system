@@ -1,3 +1,7 @@
+import { apiPath } from "../config/api.ts";
+
+export { API_BASE_URL, SERVER_URL, apiPath } from "../config/api.ts";
+
 export class ApiError extends Error {
     public readonly status: number;
     public readonly code: string;
@@ -40,7 +44,7 @@ export async function apiRequest<T>(
     path: string,
     options: RequestInit = {},
 ): Promise<T> {
-    const response = await fetch(`/api${path}`, {
+    const response = await fetch(apiPath(path), {
         credentials: "include",
         headers: {
             ...(options.body ? { "Content-Type": "application/json" } : {}),
