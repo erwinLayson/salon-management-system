@@ -55,6 +55,7 @@ export function AppShell({
         }
     };
 
+<<<<<<< HEAD
     const { isOnline, pendingQueue, syncNow, dismissSyncErrors } =
         useOnlineStatus();
 
@@ -70,6 +71,15 @@ export function AppShell({
             );
         }
     };
+=======
+    const {
+        isOnline,
+        pendingQueue,
+        syncErrors,
+        syncNow,
+        dismissSyncErrors,
+    } = useOnlineStatus();
+>>>>>>> 1c4094e04219f7cd6338adbbf98141441c9ed39b
 
     const isOwner = user?.role === "owner";
 
@@ -337,13 +347,32 @@ export function AppShell({
                                 {isOnline && pendingQueue.length > 0 && (
                                     <button
                                         type="button"
+<<<<<<< HEAD
                                         onClick={() => void handleSyncNow()}
+=======
+                                        onClick={() => void syncNow()}
+>>>>>>> 1c4094e04219f7cd6338adbbf98141441c9ed39b
                                         className="rounded-full bg-salon-teal px-3 py-1 font-semibold text-white hover:bg-salon-teal-dark"
                                     >
                                         {t.actions.save} / {t.offline.syncNow}
                                     </button>
                                 )}
                             </div>
+<<<<<<< HEAD
+=======
+                            {syncErrors.length > 0 && (
+                                <div className="mt-1 flex items-center justify-between gap-2 text-salon-error">
+                                    <span>{syncErrors.join(" · ")}</span>
+                                    <button
+                                        type="button"
+                                        onClick={dismissSyncErrors}
+                                        className="underline"
+                                    >
+                                        Dismiss
+                                    </button>
+                                </div>
+                            )}
+>>>>>>> 1c4094e04219f7cd6338adbbf98141441c9ed39b
                         </div>
                     )}
                 </header>

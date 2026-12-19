@@ -10,7 +10,10 @@ import {
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { ModalDialog } from "../../components/ModalDialog.tsx";
+<<<<<<< HEAD
 import { useTransactionDialog } from "../../components/feedback/useTransactionDialog.ts";
+=======
+>>>>>>> 1c4094e04219f7cd6338adbbf98141441c9ed39b
 import {
     AppointmentStatusBadge,
     PaymentStatusBadge,
@@ -148,8 +151,12 @@ export function ClientsPage() {
             );
         },
         onError: (err) => {
+<<<<<<< HEAD
             showError(
                 "Client Not Saved",
+=======
+            setFormError(
+>>>>>>> 1c4094e04219f7cd6338adbbf98141441c9ed39b
                 err instanceof ApiError
                     ? err.message
                     : "Could not save client.",
@@ -472,6 +479,7 @@ export function ClientsPage() {
                 }
             >
                 <form onSubmit={handleFormSubmit} className="space-y-3.5">
+<<<<<<< HEAD
                     {modalMode !== "notes" && (
                         <>
                             <div>
@@ -552,6 +560,97 @@ export function ClientsPage() {
                         </>
                     )}
 
+=======
+                    {formError && (
+                        <div
+                            role="alert"
+                            className="rounded-xl border border-salon-error-border bg-salon-error-bg px-3.5 py-2 text-sm text-salon-error"
+                        >
+                            {formError}
+                        </div>
+                    )}
+
+                    {modalMode !== "notes" && (
+                        <>
+                            <div>
+                                <label
+                                    htmlFor="client-name"
+                                    className="block text-sm font-semibold text-salon-charcoal"
+                                >
+                                    Full Name *
+                                </label>
+                                <input
+                                    id="client-name"
+                                    type="text"
+                                    required
+                                    autoComplete="name"
+                                    value={name}
+                                    onChange={(e) => setName(e.target.value)}
+                                    className="mt-1 w-full rounded-xl border border-salon-beige px-3 py-2 text-salon-charcoal focus:border-salon-teal"
+                                />
+                            </div>
+
+                            <div>
+                                <label
+                                    htmlFor="client-phone"
+                                    className="block text-sm font-semibold text-salon-charcoal"
+                                >
+                                    Phone Number *
+                                </label>
+                                <input
+                                    id="client-phone"
+                                    type="tel"
+                                    inputMode="tel"
+                                    required
+                                    autoComplete="tel"
+                                    value={phone}
+                                    onChange={(e) => setPhone(e.target.value)}
+                                    className="mt-1 w-full rounded-xl border border-salon-beige px-3 py-2 text-salon-charcoal focus:border-salon-teal"
+                                />
+                            </div>
+
+                            <div className="grid gap-3 sm:grid-cols-2">
+                                <div>
+                                    <label
+                                        htmlFor="client-email"
+                                        className="block text-sm font-semibold text-salon-charcoal"
+                                    >
+                                        Email (optional)
+                                    </label>
+                                    <input
+                                        id="client-email"
+                                        type="email"
+                                        autoComplete="email"
+                                        value={email}
+                                        onChange={(e) =>
+                                            setEmail(e.target.value)
+                                        }
+                                        className="mt-1 w-full rounded-xl border border-salon-beige px-3 py-2 text-salon-charcoal focus:border-salon-teal"
+                                    />
+                                </div>
+                                <div>
+                                    <label
+                                        htmlFor="client-birthday"
+                                        className="block text-sm font-semibold text-salon-charcoal"
+                                    >
+                                        Birthday (optional)
+                                    </label>
+                                    <input
+                                        id="client-birthday"
+                                        type="date"
+                                        autoComplete="bday"
+                                        value={birthday}
+                                        onChange={(e) =>
+                                            setBirthday(e.target.value)
+                                        }
+                                        className="mt-1 w-full rounded-xl border border-salon-beige px-3 py-2 text-salon-charcoal focus:border-salon-teal"
+                                    />
+                                </div>
+                            </div>
+                        </>
+                    )}
+
+>>>>>>> 1c4094e04219f7cd6338adbbf98141441c9ed39b
                     <div>
                         <label
                             htmlFor="client-notes"

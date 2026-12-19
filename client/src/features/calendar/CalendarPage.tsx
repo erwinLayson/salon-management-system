@@ -423,7 +423,11 @@ export function CalendarPage({
             )}
 
             {isError && rawAppointments.length === 0 && (
+<<<<<<< HEAD
                 <div className="rounded-2xl border border-salon-beige bg-white p-6 text-sm text-salon-charcoal/80">
+=======
+                <div className="rounded-2xl border border-salon-error-border bg-salon-error-bg p-6 text-sm text-salon-error">
+>>>>>>> 1c4094e04219f7cd6338adbbf98141441c9ed39b
                     Could not load schedule right now. Check connection and try
                     again.
                 </div>

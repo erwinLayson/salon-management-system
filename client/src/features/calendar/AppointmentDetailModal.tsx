@@ -15,7 +15,10 @@ import {
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { ModalDialog } from "../../components/ModalDialog.tsx";
+<<<<<<< HEAD
 import { useTransactionDialog } from "../../components/feedback/useTransactionDialog.ts";
+=======
+>>>>>>> 1c4094e04219f7cd6338adbbf98141441c9ed39b
 import {
     AppointmentStatusBadge,
     PaymentStatusBadge,
@@ -67,7 +70,10 @@ function AppointmentDetailBody({
 }: BodyProps) {
     const { user } = useAuth();
     const { t } = useI18n();
+<<<<<<< HEAD
     const { showSuccess, showError, showInfo } = useTransactionDialog();
+=======
+>>>>>>> 1c4094e04219f7cd6338adbbf98141441c9ed39b
     const isOwner = user?.role === "owner";
     const canModifyAppointment =
         isOwner || (user !== null && appointment.staffId === user.id);
@@ -185,8 +191,12 @@ function AppointmentDetailBody({
             onOpenReceipt(data.receipt);
         },
         onError: (err) => {
+<<<<<<< HEAD
             showError(
                 "Receipt Unavailable",
+=======
+            setErrorMsg(
+>>>>>>> 1c4094e04219f7cd6338adbbf98141441c9ed39b
                 err instanceof ApiError
                     ? err.message
                     : "Could not load receipt.",
@@ -222,6 +232,19 @@ function AppointmentDetailBody({
 
     return (
         <div className="space-y-4">
+<<<<<<< HEAD
+=======
+            {errorMsg && (
+                <div
+                    role="alert"
+                    className="flex items-center gap-2 rounded-xl border border-salon-error-border bg-salon-error-bg px-3.5 py-2.5 text-sm text-salon-error"
+                >
+                    <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{errorMsg}</span>
+                </div>
+            )}
+
+>>>>>>> 1c4094e04219f7cd6338adbbf98141441c9ed39b
             {/* Status, Reference, Stylist */}
             <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-full bg-salon-cream px-3 py-1 text-xs font-bold tracking-wide text-salon-charcoal">

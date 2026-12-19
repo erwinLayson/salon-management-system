@@ -356,6 +356,35 @@ function BookingModalBody({
 
     return (
         <form onSubmit={(e) => handleSubmit(e, false)} className="space-y-5">
+<<<<<<< HEAD
+=======
+            {errorMsg && (
+                <div
+                    role="alert"
+                    className="rounded-xl border border-salon-error-border bg-salon-error-bg px-4 py-3 text-sm text-salon-error"
+                >
+                    <div className="flex items-start gap-2">
+                        <AlertTriangle
+                            className="mt-0.5 h-4 w-4 shrink-0"
+                            aria-hidden="true"
+                        />
+                        <div className="flex-1">
+                            <p className="font-medium">{errorMsg}</p>
+                            {outsideScheduleCanOverride && (
+                                <button
+                                    type="button"
+                                    onClick={() => mutation.mutate(true)}
+                                    className="mt-2 rounded-full bg-salon-teal px-3 py-1.5 text-xs font-semibold text-white hover:bg-salon-teal-dark"
+                                >
+                                    Override schedule &amp; save anyway
+                                </button>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
+
+>>>>>>> 1c4094e04219f7cd6338adbbf98141441c9ed39b
             {/* Step 1: Client */}
             <fieldset className="space-y-2.5">
                 <legend className="text-sm font-bold text-salon-charcoal">

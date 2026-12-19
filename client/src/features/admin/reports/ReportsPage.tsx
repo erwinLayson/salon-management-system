@@ -85,7 +85,14 @@ export function ReportsPage() {
             )}
 
             {isError && (
+<<<<<<< HEAD
                 <div className="rounded-xl border border-salon-beige bg-white p-5 text-sm text-salon-charcoal/80">
+=======
+                <div
+                    role="alert"
+                    className="rounded-xl border border-salon-error-border bg-salon-error-bg p-5 text-sm text-salon-error"
+                >
+>>>>>>> 1c4094e04219f7cd6338adbbf98141441c9ed39b
                     Unable to load report data right now.
                 </div>
             )}
