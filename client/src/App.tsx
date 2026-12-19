@@ -2,10 +2,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "./components/AppShell.tsx";
-<<<<<<< HEAD
 import { TransactionDialogProvider } from "./components/feedback/TransactionDialogProvider.tsx";
-=======
->>>>>>> 1c4094e04219f7cd6338adbbf98141441c9ed39b
 import { AdminDashboardPage } from "./features/admin/dashboard/AdminDashboardPage.tsx";
 import { ReportsPage } from "./features/admin/reports/ReportsPage.tsx";
 import { AuthProvider } from "./features/auth/AuthContext.tsx";

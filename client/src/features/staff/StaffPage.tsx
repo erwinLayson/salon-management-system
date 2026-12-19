@@ -6,10 +6,7 @@ import {
     AppointmentStatusBadge,
     PaymentStatusBadge,
 } from "../../components/common/StatusBadge.tsx";
-<<<<<<< HEAD
 import { useTransactionDialog } from "../../components/feedback/useTransactionDialog.ts";
-=======
->>>>>>> 1c4094e04219f7cd6338adbbf98141441c9ed39b
 import { useI18n } from "../../i18n/useI18n.ts";
 import { ApiError, apiRequest } from "../../lib/api.ts";
 import {
@@ -183,7 +180,6 @@ export function StaffPage() {
                 method: "PATCH",
                 body: JSON.stringify({ isActive: !member.isActive }),
             }),
-<<<<<<< HEAD
         onSuccess: async (_res, member) => {
             await queryClient.invalidateQueries({ queryKey: ["staff"] });
             showSuccess(
@@ -198,10 +194,6 @@ export function StaffPage() {
                     ? err.message
                     : "Could not update account status.",
             );
-=======
-        onSuccess: async () => {
-            await queryClient.invalidateQueries({ queryKey: ["staff"] });
->>>>>>> 1c4094e04219f7cd6338adbbf98141441c9ed39b
         },
     });
 
@@ -457,18 +449,6 @@ export function StaffPage() {
                 }
             >
                 <form onSubmit={handleProfileSubmit} className="space-y-3.5">
-<<<<<<< HEAD
-=======
-                    {profileError && (
-                        <div
-                            role="alert"
-                            className="rounded-xl border border-salon-error-border bg-salon-error-bg px-3.5 py-2 text-sm text-salon-error"
-                        >
-                            {profileError}
-                        </div>
-                    )}
-
->>>>>>> 1c4094e04219f7cd6338adbbf98141441c9ed39b
                     <div>
                         <label
                             htmlFor="staff-name"
@@ -637,18 +617,6 @@ export function StaffPage() {
                     }}
                     className="space-y-3"
                 >
-<<<<<<< HEAD
-=======
-                    {scheduleError && (
-                        <div
-                            role="alert"
-                            className="rounded-xl border border-salon-error-border bg-salon-error-bg px-3 py-2 text-sm text-salon-error"
-                        >
-                            {scheduleError}
-                        </div>
-                    )}
-
->>>>>>> 1c4094e04219f7cd6338adbbf98141441c9ed39b
                     <div className="space-y-2">
                         {draftSchedules.map((day, idx) => (
                             <div

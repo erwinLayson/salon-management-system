@@ -335,18 +335,6 @@ export function ServicesPage() {
                 }
             >
                 <form onSubmit={handleServiceSubmit} className="space-y-3.5">
-<<<<<<< HEAD
-=======
-                    {svcError && (
-                        <div
-                            role="alert"
-                            className="rounded-xl border border-salon-error-border bg-salon-error-bg px-3.5 py-2 text-sm text-salon-error"
-                        >
-                            {svcError}
-                        </div>
-                    )}
-
->>>>>>> 1c4094e04219f7cd6338adbbf98141441c9ed39b
                     <div>
                         <label
                             htmlFor="svc-category"
@@ -464,17 +452,6 @@ export function ServicesPage() {
                     }}
                     className="space-y-3"
                 >
-<<<<<<< HEAD
-=======
-                    {catError && (
-                        <div
-                            role="alert"
-                            className="rounded-xl border border-salon-error-border bg-salon-error-bg px-3 py-2 text-sm text-salon-error"
-                        >
-                            {catError}
-                        </div>
-                    )}
->>>>>>> 1c4094e04219f7cd6338adbbf98141441c9ed39b
                     <div>
                         <label
                             htmlFor="cat-name"
