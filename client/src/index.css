@@ -30,6 +30,58 @@ html {
   scroll-padding-top: 5.5rem;
 }
 
+/* Keep scrolling available without showing scrollbar tracks or arrows */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Sign-in page fits the whole form in one viewport without scrolling */
+.login-page {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.login-card {
+  --login-gap: 1.25rem;
+  --login-pad: 1.5rem;
+  --login-field-py: 0.625rem;
+  --login-title: 1.5rem;
+}
+
+@media (max-height: 820px) {
+  .login-card {
+    --login-gap: 0.875rem;
+    --login-pad: 1.25rem;
+    --login-field-py: 0.5rem;
+    --login-title: 1.375rem;
+  }
+}
+
+@media (max-height: 700px) {
+  .login-card {
+    --login-gap: 0.625rem;
+    --login-pad: 1rem;
+    --login-field-py: 0.4rem;
+    --login-title: 1.25rem;
+  }
+}
+
+@media (max-height: 580px) {
+  .login-card {
+    --login-gap: 0.4rem;
+    --login-pad: 0.75rem;
+    --login-field-py: 0.3rem;
+    --login-title: 1.125rem;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;

@@ -470,14 +470,9 @@ export function CalendarPage({
                         )}
                     </div>
 
-                    {/* Tablet/Desktop Multi-Stylist Columns (horizontally scrollable when many stylists) */}
-                    <div className="hidden overflow-x-auto pb-2 md:block">
-                        <div
-                            className="grid gap-4"
-                            style={{
-                                gridTemplateColumns: `repeat(${Math.max(visibleStylists.length, 1)}, minmax(260px, 1fr))`,
-                            }}
-                        >
+                    {/* Tablet/Desktop Multi-Stylist Cards (up to two columns) */}
+                    <div className="hidden md:block">
+                        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                             {visibleStylists.map((stylist) => {
                                 const stylistAppts = appointments.filter(
                                     (a) => a.staffId === stylist.id,

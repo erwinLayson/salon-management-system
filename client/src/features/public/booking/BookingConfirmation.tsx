@@ -6,6 +6,7 @@ import {
     formatMoney,
     formatTimeLabel,
 } from "../../../lib/dateFormat.ts";
+import { BookingReceipt } from "./BookingReceipt.tsx";
 import type { PublicBookingConfirmation } from "./types.ts";
 
 interface BookingConfirmationProps {
@@ -96,7 +97,9 @@ export function BookingConfirmation({
                 </div>
             </div>
 
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <BookingReceipt confirmation={confirmation} />
+
+            <div className="mt-3 flex flex-col gap-3 sm:flex-row">
                 <button
                     type="button"
                     onClick={onBookAnother}

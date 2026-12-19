@@ -1,5 +1,5 @@
 import { ArrowLeft, CalendarPlus, Eye, EyeOff, Scissors, Sparkles } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { useTransactionDialog } from "../../components/feedback/useTransactionDialog.ts";
 import { ApiError } from "../../lib/api.ts";
@@ -19,6 +19,14 @@ export function LoginPage() {
     const [showPassword, setShowPassword] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
+    useEffect(() => {
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        return () => {
+            document.body.style.overflow = previousOverflow;
+        };
+    }, []);
+
     const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setIsSubmitting(true);
@@ -37,23 +45,26 @@ export function LoginPage() {
     };
 
     return (
-        <main className="flex min-h-dvh items-center justify-center bg-salon-cream px-4 py-10">
-            <div className="w-full max-w-md rounded-2xl border border-salon-beige/65 bg-white p-6 shadow-sm sm:p-8">
-                <div className="mb-6 flex items-center gap-3">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-salon-teal text-white shadow-xs">
-                        <Sparkles className="h-5 w-5" aria-hidden="true" />
+        <main className="login-page flex w-full items-center justify-center bg-salon-cream px-3 py-3 sm:px-6">
+            <div className="login-card flex w-full max-w-md flex-col gap-[var(--login-gap)] rounded-2xl border border-salon-beige/65 bg-white p-[var(--login-pad)] shadow-sm">
+                <div className="flex items-center gap-2.5">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-salon-teal text-white shadow-xs">
+                        <Sparkles className="h-[1.125rem] w-[1.125rem]" aria-hidden="true" />
                     </span>
-                    <div>
-                        <h1 className="font-serif text-2xl font-semibold text-salon-charcoal">
+                    <div className="min-w-0">
+                        <h1 className="font-serif text-[length:var(--login-title)] font-semibold text-salon-charcoal">
                             SalonEase Sign In
                         </h1>
-                        <p className="text-sm text-salon-charcoal/70">
+                        <p className="text-xs text-salon-charcoal/70 sm:text-sm">
                             Quick bookings, client notes, and daily sales
                         </p>
                     </div>
                 </div>
 
-                <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
+                <form
+                    onSubmit={(e) => void handleSubmit(e)}
+                    className="flex flex-col gap-[calc(var(--login-gap)*0.8)]"
+                >
                     <div>
                         <label
                             htmlFor="login-identifier"
@@ -80,7 +91,7 @@ export function LoginPage() {
                             aria-describedby="login-identifier-hint"
                             value={identifier}
                             onChange={(e) => setIdentifier(e.target.value)}
-                            className="mt-1.5 w-full rounded-xl border border-salon-beige bg-white px-3.5 py-2.5 text-salon-charcoal focus:border-salon-teal"
+                            className="mt-1 w-full rounded-xl border border-salon-beige bg-white px-3.5 py-[var(--login-field-py)] text-salon-charcoal focus:border-salon-teal"
                         />
                     </div>
 
@@ -91,7 +102,7 @@ export function LoginPage() {
                         >
                             Password
                         </label>
-                        <div className="relative mt-1.5">
+                        <div className="relative mt-1">
                             <input
                                 id="login-password"
                                 name="password"
@@ -101,7 +112,7 @@ export function LoginPage() {
                                 required
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                className="w-full rounded-xl border border-salon-beige bg-white py-2.5 pl-3.5 pr-12 text-salon-charcoal focus:border-salon-teal"
+                                className="w-full rounded-xl border border-salon-beige bg-white py-[var(--login-field-py)] pl-3.5 pr-12 text-salon-charcoal focus:border-salon-teal"
                             />
                             <button
                                 type="button"
@@ -110,7 +121,7 @@ export function LoginPage() {
                                 aria-label={
                                     showPassword ? "Hide password" : "Show password"
                                 }
-                                className="absolute inset-y-0 right-1 my-auto inline-flex h-10 w-10 items-center justify-center rounded-lg text-salon-charcoal/70 hover:bg-salon-cream"
+                                className="absolute inset-y-0 right-1 my-auto inline-flex h-9 w-9 items-center justify-center rounded-lg text-salon-charcoal/70 hover:bg-salon-cream"
                             >
                                 {showPassword ? (
                                     <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -124,17 +135,17 @@ export function LoginPage() {
                     <button
                         type="submit"
                         disabled={isSubmitting}
-                        className="w-full rounded-full bg-salon-teal px-4 py-3 text-base font-semibold text-white transition-colors hover:bg-salon-teal-dark disabled:opacity-60"
+                        className="w-full rounded-full bg-salon-teal px-4 py-[calc(var(--login-field-py)+0.2rem)] text-sm font-semibold text-white transition-colors hover:bg-salon-teal-dark disabled:opacity-60 sm:text-base"
                     >
                         {isSubmitting ? "Signing in..." : "Sign in"}
                     </button>
                 </form>
 
-                <div className="mt-6 border-t border-salon-beige/45 pt-4">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-salon-charcoal/60">
+                <div className="border-t border-salon-beige/45 pt-[calc(var(--login-gap)*0.6)]">
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-salon-charcoal/60 sm:text-xs">
                         Quick Demo Login (password: password123)
                     </p>
-                    <div className="mt-2 flex flex-wrap gap-2">
+                    <div className="mt-1.5 flex flex-wrap gap-1.5 sm:mt-2 sm:gap-2">
                         {DEMO_ACCOUNTS.map((acct) => (
                             <button
                                 key={acct.email}
@@ -143,7 +154,7 @@ export function LoginPage() {
                                     setIdentifier(acct.email);
                                     setPassword("password123");
                                 }}
-                                className="rounded-lg border border-salon-beige/65 bg-salon-cream px-3 py-1.5 text-xs font-medium text-salon-charcoal transition-colors hover:bg-salon-mint/60"
+                                className="rounded-lg border border-salon-beige/65 bg-salon-cream px-2.5 py-1 text-[11px] font-medium text-salon-charcoal transition-colors hover:bg-salon-mint/60 sm:px-3 sm:py-1.5 sm:text-xs"
                             >
                                 {acct.label}
                             </button>
@@ -151,8 +162,8 @@ export function LoginPage() {
                     </div>
                 </div>
 
-                <div className="mt-5 rounded-xl border border-salon-beige/65 bg-salon-mint/45 p-3.5">
-                    <div className="flex items-center justify-between gap-2">
+                <div className="rounded-xl border border-salon-beige/65 bg-salon-mint/45 p-[calc(var(--login-pad)*0.7)]">
+                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                         <p className="text-xs font-semibold text-salon-charcoal">
                             Visiting as a salon customer?
                         </p>
@@ -164,17 +175,17 @@ export function LoginPage() {
                             <span>Back to Home</span>
                         </Link>
                     </div>
-                    <div className="mt-2 flex flex-wrap gap-2">
+                    <div className="mt-1.5 flex flex-wrap gap-1.5 sm:mt-2 sm:gap-2">
                         <Link
                             to="/book"
-                            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-salon-teal px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-salon-teal-dark"
+                            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-salon-teal px-3 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-salon-teal-dark sm:py-2 sm:text-xs"
                         >
                             <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Book Online</span>
                         </Link>
                         <Link
                             to="/salon"
-                            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-salon-teal/35 bg-white px-3 py-2 text-xs font-semibold text-salon-teal transition-colors hover:bg-salon-cream"
+                            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-salon-teal/35 bg-white px-3 py-1.5 text-[11px] font-semibold text-salon-teal transition-colors hover:bg-salon-cream sm:py-2 sm:text-xs"
                         >
                             <Scissors className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Services Menu</span>

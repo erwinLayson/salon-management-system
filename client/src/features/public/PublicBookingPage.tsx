@@ -9,10 +9,9 @@ import {
 } from "../../lib/api.ts";
 import { todayDateStr } from "../../lib/dateFormat.ts";
 import { queryClient } from "../../lib/queryClient.ts";
-import { PublicLayout } from "./PublicLayout.tsx";
+import { PublicBookingLayout } from "./PublicBookingLayout.tsx";
 import type { PublicCatalogResponse } from "./PublicServicesPage.tsx";
 import { BookingConfirmation } from "./booking/BookingConfirmation.tsx";
-import { BookingProgress } from "./booking/BookingProgress.tsx";
 import { BookingReviewStep } from "./booking/BookingReviewStep.tsx";
 import { BookingSummary } from "./booking/BookingSummary.tsx";
 import { CustomerDetailsStep } from "./booking/CustomerDetailsStep.tsx";
@@ -31,8 +30,6 @@ export function PublicBookingPage() {
     const initialStaffId = Number(searchParams.get("staffId"));
 
     const [currentStep, setCurrentStep] = useState<BookingStep>(1);
-    const [highestReachedStep, setHighestReachedStep] =
-        useState<BookingStep>(1);
 
     const [selectedServiceIds, setSelectedServiceIds] = useState<number[]>(() =>
         Number.isInteger(initialServiceId) && initialServiceId > 0
@@ -127,20 +124,6 @@ export function PublicBookingPage() {
         enabled: selectedServiceIds.length > 0 && Boolean(selectedDate),
     });
 
-    const maxValidReachableStep: BookingStep = (() => {
-        if (selectedServiceIds.length === 0) return 1;
-        if (!selectedTime) return Math.min(highestReachedStep, 2) as BookingStep;
-        if (
-            customerName.trim().length === 0 ||
-            customerPhone.trim().length < 3 ||
-            (customerEmail.trim().length > 0 &&
-                !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail.trim()))
-        ) {
-            return Math.min(highestReachedStep, 3) as BookingStep;
-        }
-        return highestReachedStep;
-    })();
-
     const scrollToTopCleanly = () => {
         const reduceMotion = window.matchMedia(
             "(prefers-reduced-motion: reduce)",
@@ -150,9 +133,6 @@ export function PublicBookingPage() {
 
     const goToStep = (nextStep: BookingStep) => {
         setCurrentStep(nextStep);
-        setHighestReachedStep((prev) =>
-            nextStep > prev ? nextStep : prev,
-        );
         scrollToTopCleanly();
     };
 
@@ -225,7 +205,6 @@ export function PublicBookingPage() {
     const resetBooking = () => {
         setConfirmation(null);
         setCurrentStep(1);
-        setHighestReachedStep(1);
         setSelectedTime(null);
         setNotes("");
         setRequestId(generateClientRequestId());
@@ -234,40 +213,26 @@ export function PublicBookingPage() {
 
     if (confirmation) {
         return (
-            <PublicLayout
-                salonName={confirmation.salonName}
-                stylists={catalog?.stylists}
-            >
+            <PublicBookingLayout salonName={confirmation.salonName}>
                 <BookingConfirmation
                     confirmation={confirmation}
                     onBookAnother={resetBooking}
                 />
-            </PublicLayout>
+            </PublicBookingLayout>
         );
     }
 
     return (
-        <PublicLayout
-            salonName={catalog?.salonName}
-            stylists={catalog?.stylists}
-        >
+        <PublicBookingLayout salonName={catalog?.salonName}>
             <div className="space-y-6">
-                {/* Page Header + Step Progress */}
-                <div className="space-y-4">
-                    <div>
-                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-salon-teal">
-                            Online Reservation
-                        </p>
-                        <h1 className="mt-1 font-serif text-3xl font-semibold text-salon-charcoal sm:text-4xl">
-                            Book Your Appointment
-                        </h1>
-                    </div>
-
-                    <BookingProgress
-                        currentStep={currentStep}
-                        highestReachedStep={maxValidReachableStep}
-                        onStepClick={goToStep}
-                    />
+                {/* Page Header */}
+                <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-salon-teal">
+                        Online Reservation
+                    </p>
+                    <h1 className="mt-1 font-serif text-3xl font-semibold text-salon-charcoal sm:text-4xl">
+                        Book Your Appointment
+                    </h1>
                 </div>
 
                 {/* Responsive Two-Column Desktop / Stacked Mobile Layout */}
@@ -360,7 +325,7 @@ export function PublicBookingPage() {
                     </div>
 
                     {/* Desktop Sticky Sidebar Summary */}
-                    <div className="hidden lg:col-span-4 lg:block">
+                    <div className="hidden lg:col-span-4 lg:sticky lg:top-6 lg:block">
                         <BookingSummary
                             selectedServices={selectedSummary.chosen}
                             totalPrice={selectedSummary.totalPrice}
@@ -372,6 +337,6 @@ export function PublicBookingPage() {
                     </div>
                 </div>
             </div>
-        </PublicLayout>
+        </PublicBookingLayout>
     );
 }

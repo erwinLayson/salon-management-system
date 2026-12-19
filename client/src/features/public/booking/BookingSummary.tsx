@@ -191,7 +191,7 @@ export function BookingSummary({
             {/* Desktop Sticky Sidebar Summary */}
             <aside
                 aria-label="Booking summary"
-                className="hidden lg:sticky lg:top-24 lg:block"
+                className="hidden lg:block"
             >
                 <div className="rounded-2xl border border-salon-beige/65 bg-white p-6 shadow-xs">
                     <h2 className="border-b border-salon-beige/45 pb-3 font-serif text-xl font-semibold text-salon-charcoal">
